@@ -3142,6 +3142,16 @@ function rasterize(svg,W,H,type,whiteBg){
   });
 }
 async function saveFile(blob,name){
+  /* Aplikasi Android (Capacitor): simpan ke cache lalu buka menu Bagikan/Simpan */
+  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){
+    try{
+      const FS=window.Capacitor.Plugins.Filesystem, SH=window.Capacitor.Plugins.Share;
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      await SH.share({title:name,url:w.uri,dialogTitle:'Simpan atau bagikan QR'});
+      toast('Siap: '+name);return true;
+    }catch(e){toast(/cancel/i.test((e&&e.message)||'')?'Dibatalkan.':'Gagal menyimpan file.');return false}
+  }
   if(inViewer){
     if(!dlApi){try{dlApi=await window.claude.use('downloads')}catch(e){}}
     if(dlApi){
