@@ -1,0 +1,3272 @@
+<!doctype html>
+<!--
+  ============================================================================
+  QReily Studio  |  index.html  (satu file: HTML + CSS + JavaScript)
+  ============================================================================
+  CARA MENCARI BAGIAN: tekan Ctrl+F lalu ketik kodenya, mis. [CSS-13] atau [JS-07].
+
+  [HEAD]      Pengaturan halaman (judul, ikon, font)
+  [CSS-01..17] GAYA TAMPILAN (warna, tombol, header, banner, beranda, editor,
+              popup Tinjau [CSS-15], popup Terima kasih [CSS-16])
+  [HTML-01..12] KERANGKA HALAMAN (header, beranda, langkah 1-3, footer, popup)
+  [JS-01..23] OTAK APLIKASI (renderer QR, katalog gaya, editor, unduh, popup)
+
+  YANG SERING DIEDIT:
+  - Nama/judul web     -> <title>, header [HTML-01], footer [HTML-07], logo di assets/logo/
+  - Warna utama        -> [CSS-01]
+  - Tambah bentuk QR   -> [JS-03] objek SHAPES (contoh lengkap: "tunas")
+  - Tambah pola/mata   -> [JS-03] objek DOTS / EYEF / EYEB
+  - Template gaya      -> [JS-06] daftar PRESETS
+  - Kategori & form    -> [JS-09] daftar CATS
+  ============================================================================
+-->
+<html lang="id">
+<head>
+<!-- ==========================================================================
+     [HEAD] PENGATURAN HALAMAN
+     Judul tab browser, deskripsi, ikon, dan font ada di sini.
+     Judul web: ubah teks di <title> dan <meta name="description">.
+     ========================================================================== -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QReily Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="QReily Studio — buat kode QR dengan desain bebas: pola, mata, warna, logo, bentuk, bingkai. Unduh HD hingga 4096px.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E1B2C">
+<link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QReily">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* ==========================================================================
+   [CSS-01] VARIABEL WARNA, FONT & TEMA GELAP
+   Ubah warna utama web di sini (--accent = oranye tombol, --ink = teks).
+   Blok kedua = tema gelap otomatis; blok ketiga = tema gelap manual.
+   Tata letak: header menempel -> banner -> section beranda; alur buat QR =
+   stepper + kartu; editor = pratinjau menempel | tab pengaturan.
+   ========================================================================== */
+:root {
+  --bg: #F2F5F8;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF4;
+  --ink: #0E1B2C;
+  --muted: #5A6678;
+  --line: #D9E0E8;
+  --accent: #FF5A36;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FFE7E0;
+  --teal: #12B5A6;
+  --sun: #FFC93C;
+  --panel: #0E1B2C;
+  --panel-ink: #FFFFFF;
+  --ok: #16A34A;
+  --warn: #D97706;
+  --bad: #DC2626;
+  --shadow: 0 1px 2px rgba(14,27,44,.06),0 8px 24px rgba(14,27,44,.08);
+  --f-display: "Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
+  --f-body: "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono: "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r-lg: 28px;
+  --r-md: 18px;
+  --r-sm: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A111A;
+    --surface: #121C29;
+    --surface-2: #1A2636;
+    --ink: #E8EEF6;
+    --muted: #93A1B4;
+    --line: #243246;
+    --accent: #FF6B4A;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #3A1E18;
+    --panel: #152338;
+    --panel-ink: #FFFFFF;
+    --shadow: 0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0A111A;
+  --surface: #121C29;
+  --surface-2: #1A2636;
+  --ink: #E8EEF6;
+  --muted: #93A1B4;
+  --line: #243246;
+  --accent: #FF6B4A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #3A1E18;
+  --panel: #152338;
+  --panel-ink: #FFFFFF;
+  --shadow: 0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   [CSS-02] DASAR (reset, teks, tombol, utilitas)
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top,0px);
+  z-index: 60;
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--f-display);
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px,env(safe-area-inset-left,0px));
+  padding-right: max(16px,env(safe-area-inset-right,0px));
+}
+
+.eyebrow {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  border: 0;
+  border-radius: 999px;
+  padding: .85em 1.4em;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .15s,background .15s,box-shadow .15s;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 18px rgba(255,90,54,.32);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(255,90,54,.4);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.btn-soft {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.btn-soft:hover {
+  background: var(--line);
+}
+
+.btn svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.btn[disabled] {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   [CSS-03] HEADER (bar atas + menu)
+   ========================================================================== */
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top,0px);
+  z-index: 50;
+  background: color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.top .wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 68px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -.03em;
+}
+
+.brand img {
+  width: 36px;
+  height: 36px;
+}
+
+.brand small {
+  font-family: var(--f-body);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: var(--muted);
+  display: block;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.brand span {
+  line-height: 1;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.nav a {
+  padding: .5em .9em;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  color: var(--muted);
+}
+
+.nav a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.top .btn {
+  padding: .65em 1.15em;
+}
+
+.menu-btn {
+  display: none;
+  margin-left: auto;
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width:860px) {
+  .nav {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));
+    box-shadow: var(--shadow);
+  }
+  .nav.open {
+    display: flex;
+  }
+  .nav a {
+    padding: .8em 1em;
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+  .top .cta-top {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   [CSS-04] BANNER CAROUSEL (slide besar di beranda)
+   ========================================================================== */
+.hero {
+  padding-block: 24px 8px;
+}
+
+.carousel {
+  position: relative;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--panel);
+  color: var(--panel-ink);
+  isolation: isolate;
+}
+
+.track {
+  display: flex;
+  transition: transform .7s cubic-bezier(.7,0,.2,1);
+}
+
+.slide {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 56px 56px 88px;
+  min-width: 0;
+  position: relative;
+}
+
+.slide[data-tone="teal"] {
+  background: #0B6E66;
+}
+
+.slide[data-tone="sun"] {
+  background: var(--sun);
+  color: #0E1B2C;
+}
+
+.slide[data-tone="ink"] {
+  background: #0E1B2C;
+}
+
+.slide .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,.14);
+  padding: .4em .9em;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.slide[data-tone="sun"] .chip {
+  background: rgba(14,27,44,.1);
+}
+
+.slide h1,
+.slide h2 {
+  font-size: clamp(2.1rem,4.6vw,4rem);
+  font-weight: 800;
+  margin: 18px 0 14px;
+  letter-spacing: -.035em;
+}
+
+.slide h1 em,
+.slide h2 em {
+  font-style: normal;
+  color: var(--sun);
+}
+
+.slide[data-tone="sun"] h2 em {
+  color: #C2361A;
+}
+
+.slide[data-tone="teal"] h2 em {
+  color: #FFD76A;
+}
+
+.slide p {
+  font-size: 1.08rem;
+  max-width: 34ch;
+  opacity: .86;
+}
+
+.slide .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.slide .btn-ghost {
+  color: inherit;
+}
+
+.slide img {
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+  height: auto;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,.18));
+}
+
+.slide .text {
+  min-width: 0;
+}
+
+.car-ui {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 2;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+}
+
+.dots button {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  border: 0;
+  background: rgba(255,255,255,.4);
+  cursor: pointer;
+  padding: 0;
+  transition: width .3s,background .3s;
+}
+
+.dots button[aria-current="true"] {
+  width: 34px;
+  background: #fff;
+}
+
+.carousel[data-cur="1"] .dots button {
+  background: rgba(14,27,44,.3);
+}
+
+.carousel[data-cur="1"] .dots button[aria-current="true"] {
+  background: #0E1B2C;
+}
+
+.arrows {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.arrows button {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255,255,255,.16);
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.carousel[data-cur="1"] .arrows button {
+  background: rgba(14,27,44,.12);
+  color: #0E1B2C;
+}
+
+.arrows button:hover {
+  background: rgba(255,255,255,.28);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+  width: 0;
+  z-index: 2;
+}
+
+@media (max-width:820px) {
+  .slide {
+    grid-template-columns: 1fr;
+    padding: 32px 24px 84px;
+    gap: 8px;
+  }
+  .slide img {
+    order: -1;
+    max-width: 360px;
+  }
+  .car-ui {
+    left: 24px;
+    right: 24px;
+    bottom: 22px;
+  }
+}
+
+/* ==========================================================================
+   [CSS-05] BERANDA: STRIP STATISTIK
+   ========================================================================== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat b {
+  font-family: var(--f-display);
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: .9rem;
+  margin-top: 6px;
+}
+
+@media (max-width:720px) {
+  .stats {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+/* ==========================================================================
+   [CSS-06] BERANDA: JUDUL SECTION & KARTU FITUR
+   ========================================================================== */
+.band {
+  padding-block: 84px 0;
+}
+
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.sec-head h2 {
+  font-size: clamp(1.9rem,3.6vw,2.9rem);
+  font-weight: 800;
+  max-width: 18ch;
+  margin-top: 8px;
+}
+
+.sec-head p {
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+}
+
+.feature {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature img {
+  width: 52px;
+  height: 52px;
+}
+
+.feature h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.feature p {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+@media (max-width:960px) {
+  .features {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media (max-width:520px) {
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   [CSS-07] BERANDA: GALERI GAYA
+   ========================================================================== */
+.showcase {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 14px;
+}
+
+.show {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform .2s,box-shadow .2s;
+  text-align: left;
+}
+
+.show:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.show .qrbox {
+  aspect-ratio: 1/1;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+}
+
+.show .qrbox svg {
+  width: 100%;
+  height: 100%;
+}
+
+.show b {
+  font-size: .95rem;
+}
+
+.show span {
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+@media (max-width:960px) {
+  .showcase {
+    grid-template-columns: repeat(3,1fr);
+  }
+  .show:nth-child(n+4) {
+    display: none;
+  }
+}
+
+@media (max-width:560px) {
+  .showcase {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .show:nth-child(n+3) {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   [CSS-08] BERANDA: CARA KERJA (3 langkah)
+   ========================================================================== */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  counter-reset: s;
+}
+
+.step {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+
+.step .num {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 4.2rem;
+  line-height: .9;
+  color: var(--accent);
+  letter-spacing: -.05em;
+}
+
+.step h3 {
+  font-size: 1.3rem;
+  margin: 14px 0 8px;
+}
+
+.step p {
+  color: var(--muted);
+}
+
+.step .tag {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  background: var(--surface-2);
+  padding: .3em .7em;
+  border-radius: 99px;
+  color: var(--muted);
+}
+
+@media (max-width:820px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   [CSS-09] BERANDA & LANGKAH 1: KARTU KATEGORI
+   ========================================================================== */
+.cats {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 12px;
+}
+
+.cat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s,transform .15s,box-shadow .15s;
+  min-width: 0;
+}
+
+.cat:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.cat img {
+  width: 46px;
+  height: 46px;
+}
+
+.cat b {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.cat span {
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+@media (max-width:1000px) {
+  .cats {
+    grid-template-columns: repeat(4,1fr);
+  }
+}
+
+@media (max-width:640px) {
+  .cats {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+.cats.big .cat {
+  padding: 20px;
+}
+
+.cats.big .cat img {
+  width: 54px;
+  height: 54px;
+}
+
+/* ==========================================================================
+   [CSS-10] BERANDA: FAQ & BLOK AJAKAN (CTA)
+   ========================================================================== */
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.faq details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 18px 20px;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.faq summary::after {
+  content: "+";
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.faq details[open] summary::after {
+  content: "–";
+}
+
+.faq details p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+@media (max-width:760px) {
+  .faq {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- blok ajakan (CTA) di bawah FAQ --- */
+.cta {
+  margin-top: 84px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta h2 {
+  font-size: clamp(1.8rem,3.6vw,2.8rem);
+  font-weight: 800;
+  max-width: 16ch;
+}
+
+.cta .btn {
+  background: #0E1B2C;
+  color: #fff;
+}
+
+.cta::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 28px solid rgba(255,255,255,.14);
+}
+
+@media (max-width:560px) {
+  .cta {
+    padding: 32px 24px;
+  }
+}
+
+/* ==========================================================================
+   [CSS-11] FOOTER
+   ========================================================================== */
+.foot {
+  margin-top: 84px;
+  background: #0B1520;
+  color: #C6D0DC;
+  padding-block: 56px 28px;
+}
+
+.foot-logo {
+  display: block;
+  width: 220px;
+  height: auto;
+  margin-bottom: 18px;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 28px;
+}
+
+.foot h4 {
+  color: #fff;
+  font-size: 1rem;
+  margin-bottom: 12px;
+  font-family: var(--f-body);
+  letter-spacing: 0;
+}
+
+.foot ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.foot a {
+  text-decoration: none;
+  color: #C6D0DC;
+}
+
+.foot a:hover {
+  color: #fff;
+}
+
+.foot p {
+  max-width: 36ch;
+  font-size: .95rem;
+}
+
+.foot-bottom {
+  border-top: 1px solid #1F2C3B;
+  margin-top: 40px;
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .88rem;
+  color: #8796A8;
+}
+
+.foot .badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.foot .badges span {
+  font-family: var(--f-mono);
+  font-size: .72rem;
+  border: 1px solid #2A3A4D;
+  border-radius: 99px;
+  padding: .3em .75em;
+}
+
+@media (max-width:820px) {
+  .foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .foot-grid>div:first-child {
+    grid-column: 1/-1;
+  }
+}
+
+/* ==========================================================================
+   [CSS-12] ALUR BUAT QR: stepper, formulir isi data (langkah 1-2)
+   ========================================================================== */
+.flow {
+  padding-block: 28px 0;
+}
+
+.stepper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.stepper .st {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: .45em .95em .45em .45em;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.stepper .st i {
+  font-style: normal;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.stepper .st.on {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.stepper .st.on i {
+  background: var(--accent);
+  color: #fff;
+}
+
+.stepper .st.done i {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.stepper .bar {
+  width: 24px;
+  height: 2px;
+  background: var(--line);
+}
+
+.flow h1 {
+  font-size: clamp(1.8rem,3.4vw,2.6rem);
+  font-weight: 800;
+}
+
+.flow .lead {
+  color: var(--muted);
+  margin: 8px 0 26px;
+  max-width: 60ch;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 14px;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.form-card {
+  display: grid;
+  grid-template-columns: 1.3fr .9fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 28px;
+}
+
+.form-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.form-head img {
+  width: 52px;
+  height: 52px;
+}
+
+.form-head h2 {
+  font-size: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-weight: 700;
+  font-size: .92rem;
+}
+
+.field label .req {
+  color: var(--accent);
+}
+
+.field .help {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.field .err {
+  font-size: .82rem;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  padding: .8em .95em;
+  outline: none;
+  transition: border-color .15s,background .15s;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.input.bad {
+  border-color: var(--bad);
+}
+
+textarea.input {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width:560px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 99px;
+  padding: .45em .95em;
+  font-weight: 600;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.pill[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.side-tip h3 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+.side-tip ul {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+  font-size: .93rem;
+}
+
+.payload {
+  margin-top: 16px;
+  font-family: var(--f-mono);
+  font-size: .78rem;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  padding: 12px;
+  word-break: break-all;
+  color: var(--muted);
+  max-height: 140px;
+  overflow: auto;
+}
+
+.mini-qr {
+  width: 100%;
+  max-width: 220px;
+  margin: 6px auto 0;
+  display: block;
+  aspect-ratio: 1/1;
+}
+
+.mini-qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width:900px) {
+  .form-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   [CSS-13] EDITOR (langkah 3): pratinjau, unduh, tab & panel desain
+   ========================================================================== */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0,440px) minmax(0,1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* --- kolom kiri: pratinjau QR + kotak unduh (menempel saat digulir) --- */
+.preview-col {
+  position: sticky;
+  top: calc(env(safe-area-inset-top,0px) + 84px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preview,
+.dl {
+  min-width: 0;
+}
+
+.preview {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.summary div {
+  min-width: 0;
+  flex: 1;
+}
+
+.summary b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary span {
+  display: block;
+  font-size: .8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--f-mono);
+}
+
+.summary button {
+  flex: none;
+  padding: .5em .9em;
+  font-size: .85rem;
+}
+
+/* --- area QR utama (#stage), latar kotak-kotak --- */
+.stage {
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  aspect-ratio: 1/1;
+  max-width: 100%;
+  background-color: var(--surface-2);
+  background-image: linear-gradient(45deg,color-mix(in srgb,var(--line) 60%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--line) 60%,transparent) 75%),linear-gradient(45deg,color-mix(in srgb,var(--line) 60%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--line) 60%,transparent) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0,10px 10px;
+}
+
+.stage svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 10px 22px rgba(14,27,44,.16));
+}
+
+.stage .err-box {
+  color: var(--bad);
+  font-weight: 600;
+  text-align: center;
+  padding: 20px;
+}
+
+.scan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .88rem;
+}
+
+.scan .meter {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.scan .meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width .3s,background .3s;
+}
+
+.scan b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tips {
+  font-size: .82rem;
+  color: var(--muted);
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+/* --- kotak unduh (format, resolusi, tombol) --- */
+.dl {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dl h3 {
+  font-size: 1.05rem;
+}
+
+.seg {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: .55em .4em;
+  font-weight: 700;
+  font-size: .88rem;
+  cursor: pointer;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0,0,0,.12);
+}
+
+.seg button[disabled] {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.dl .meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: .82rem;
+  color: var(--muted);
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.dl .btn {
+  width: 100%;
+}
+
+/* --- kolom kanan: tab + panel pengaturan desain --- */
+.controls {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  position: sticky;
+  top: 0;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  padding: .6em .95em;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tab:hover:not([aria-selected="true"]) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.panel {
+  padding: 22px;
+}
+
+.panel h3 {
+  font-size: 1.15rem;
+  margin-bottom: 4px;
+}
+
+.panel .sub {
+  color: var(--muted);
+  font-size: .9rem;
+  margin-bottom: 16px;
+}
+
+.group {
+  margin-bottom: 24px;
+}
+
+.group>label,
+.glabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: .9rem;
+  margin-bottom: 10px;
+}
+
+.glabel output {
+  font-family: var(--f-mono);
+  font-size: .8rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* --- kotak pilihan (pola, mata, bentuk, bingkai) --- */
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(88px,1fr));
+  gap: 10px;
+}
+
+.opts.wide {
+  grid-template-columns: repeat(auto-fill,minmax(128px,1fr));
+}
+
+.opt {
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 10px 6px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color .15s,transform .15s;
+}
+
+.opt:hover {
+  border-color: var(--muted);
+}
+
+.opt[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.opt svg,
+.opt img {
+  width: 46px;
+  height: 46px;
+}
+
+.opts.wide .opt svg {
+  width: 96px;
+  height: 96px;
+}
+
+.opt .none {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 2px dashed var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.color-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+  gap: 12px;
+}
+
+.color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 8px;
+  background: var(--bg);
+}
+
+.color input[type=color] {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: none;
+}
+
+.color input[type=text] {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--f-mono);
+  font-size: .85rem;
+  outline: none;
+  text-transform: uppercase;
+}
+
+.color small {
+  display: block;
+  font-size: .72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.color div {
+  min-width: 0;
+  flex: 1;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sw {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.sw span {
+  position: absolute;
+  inset: 0;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: .92rem;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.drop {
+  border: 2px dashed var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--muted);
+  transition: border-color .15s,background .15s;
+  display: block;
+}
+
+.drop:hover,
+.drop.over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop b {
+  color: var(--ink);
+}
+
+.select {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: .65em .8em;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+@media (max-width:980px) {
+  .editor {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .preview-col {
+    position: static;
+  }
+  .stage {
+    max-height: 420px;
+  }
+}
+
+/* ==========================================================================
+   [CSS-14] TOAST (notifikasi kecil) & CATATAN CONTOH
+   ========================================================================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom,0px));
+  transform: translate(-50%,140%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: .8em 1.3em;
+  border-radius: 99px;
+  font-weight: 600;
+  z-index: 90;
+  transition: transform .3s,visibility .3s;
+  visibility: hidden;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+
+.toast.show {
+  transform: translate(-50%,0);
+  visibility: visible;
+}
+
+.sample-note {
+  font-size: .82rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  padding: .6em .9em;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   [CSS-15] POPUP TINJAU (QR mini melayang di kanan layar)  -- FITUR BARU
+   Muncul otomatis saat QR utama tidak terlihat (user menggulir ke bawah),
+   dan menyelinap keluar layar saat QR utama terlihat lagi.
+   Logika munculnya ada di [JS-21].
+   TIPS EDIT: ukuran -> .peek { width }  |  posisi -> .peek { top / right }
+   ========================================================================== */
+.peek {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 84px);
+  right: max(10px, env(safe-area-inset-right, 0px));
+  z-index: 70;
+  width: 116px;
+  margin: 0;
+  padding: 7px 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--ink), 0 14px 26px rgba(14,27,44,.22);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  transform-origin: 100% 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.peek[hidden] { display: none !important; }
+.peek-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: .2em .5em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: .76rem;
+  line-height: 1.25;
+  letter-spacing: .03em;
+}
+.peek-tag i {
+  font-style: normal;
+  display: inline-block;
+  transform-origin: 50% 60%;
+  animation: peekBlink 3.2s infinite;
+}
+.peek-box {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  padding: 4px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--line) 60%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--line) 60%, transparent) 75%),
+    linear-gradient(45deg, color-mix(in srgb, var(--line) 60%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--line) 60%, transparent) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+.peek-box svg {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+/* --- animasi masuk: meluncur dari kanan, penyok-membal seperti agar-agar --- */
+@keyframes peekIn {
+  0%   { transform: translateX(150%) rotate(14deg) scale(.7, 1.15); }
+  50%  { transform: translateX(-14%) rotate(-7deg) scale(1.1, .9); }
+  68%  { transform: translateX(5%) rotate(3deg) scale(.96, 1.04); }
+  84%  { transform: translateX(-2%) rotate(-1.5deg) scale(1.02, .99); }
+  100% { transform: translateX(0) rotate(0) scale(1); }
+}
+/* --- animasi keluar: ancang-ancang dulu, lalu ngumpet di balik layar --- */
+@keyframes peekOut {
+  0%   { transform: translateX(0) rotate(0) scale(1); }
+  28%  { transform: translateX(-10%) rotate(-6deg) scale(1.08, .92); }
+  100% { transform: translateX(155%) rotate(16deg) scale(.7, 1.2); }
+}
+/* --- goyang pelan saat diam (biar terasa hidup) --- */
+@keyframes peekBob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-5px) rotate(1.2deg); }
+}
+/* --- mata berkedip --- */
+@keyframes peekBlink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94%           { transform: scaleY(.1); }
+}
+.peek.in {
+  animation: peekIn .8s ease-out both, peekBob 2.6s ease-in-out .8s infinite;
+}
+.peek.out {
+  animation: peekOut .5s ease-in both;
+}
+@media (max-width: 520px) {
+  .peek { width: 104px; top: calc(env(safe-area-inset-top, 0px) + 76px); border-radius: 20px; }
+}
+
+/* ==========================================================================
+   [CSS-16] POPUP TERIMA KASIH (muncul setelah tombol "Unduh QR")  -- FITUR BARU
+   Logika ada di [JS-22].
+   TIPS EDIT: warna garis kotak -> .thanks-card { border } | lebar -> width
+   ========================================================================== */
+@keyframes thanksFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes thanksPop {
+  0%   { transform: scale(.55) rotate(-5deg); opacity: 0; }
+  55%  { transform: scale(1.07) rotate(2deg); opacity: 1; }
+  78%  { transform: scale(.97) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.thanks {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  background: rgba(14,27,44,.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: thanksFade .25s ease-out both;
+}
+.thanks[hidden] { display: none; }
+.thanks-card {
+  position: relative;
+  width: min(100%, 380px);
+  padding: 30px 26px 22px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--ink), 0 24px 48px rgba(0,0,0,.3);
+  animation: thanksPop .6s ease-out both;
+}
+.thanks-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.thanks-x:hover { background: var(--line); }
+.thanks-mark {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  animation: peekBob 2.4s ease-in-out infinite;
+}
+.thanks-card h2 { font-size: 1.7rem; font-weight: 800; }
+.thanks-card p { margin-top: 8px; color: var(--muted); }
+.thanks-card .btn { width: 100%; margin-top: 20px; }
+.thanks-card small {
+  display: block;
+  margin-top: 14px;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   [CSS-17] AKSESIBILITAS: kurangi animasi jika diminta perangkat
+   Semua animasi dimatikan untuk pengguna yang mengaktifkan "reduce motion".
+   ========================================================================== */
+@media (prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+    animation: none!important;
+    scroll-behavior: auto!important;
+  }
+}
+</style>
+
+</head>
+<body>
+
+<!-- ==========================================================================
+     [HTML-01] HEADER (logo, menu, tombol "Buat QR gratis")
+     ========================================================================== -->
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" data-go="home" aria-label="QReily Studio beranda">
+      <img src="assets/logo/qreily-mark.svg" alt="">
+      <span>QReily<small>QR STUDIO</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#fitur">Fitur</a>
+      <a href="#galeri">Galeri</a>
+      <a href="#cara">Cara kerja</a>
+      <a href="#kategori">Kategori</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary cta-top" href="#buat">Buat QR gratis</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- ==========================================================================
+     [HTML-02] HALAMAN BERANDA (#view-home)
+     Berisi: banner, statistik, fitur, galeri, cara kerja, kategori, FAQ.
+     ========================================================================== -->
+<section id="view-home" class="view">
+  <!-- ==========================================================================
+       [HTML-03] BERANDA: BANNER CAROUSEL + STATISTIK
+       ========================================================================== -->
+  <div class="wrap hero">
+    <div class="carousel" id="carousel" data-cur="0" aria-roledescription="carousel" aria-label="Tentang QReily">
+      <div class="track" id="track">
+        <div class="slide" data-tone="ink" role="group" aria-roledescription="slide" aria-label="1 dari 3">
+          <div class="text">
+            <span class="chip">⚡ Cepat · Gratis · Tanpa daftar</span>
+            <h1>Bikin kode QR keren <em>cuma 1 menit.</em></h1>
+            <p>Pilih kategori, isi datanya, lalu desain sesukamu. Tiga langkah, langsung jadi.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#buat">Mulai buat QR
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn-ghost" href="#cara">Lihat caranya</a>
+            </div>
+          </div>
+          <img src="assets/banner/banner-1.svg" alt="Ilustrasi ponsel dengan kode QR dan stopwatch 1 menit" width="640" height="520">
+        </div>
+        <div class="slide" data-tone="sun" role="group" aria-roledescription="slide" aria-label="2 dari 3">
+          <div class="text">
+            <span class="chip">🎨 Desain tanpa batas</span>
+            <h2>Ubah hampir <em>semuanya.</em></h2>
+            <p>Pola titik, bentuk mata, gradasi warna, logo, bentuk QR sampai bingkai “Scan Me”. Semuanya bisa kamu atur.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#buat">Coba desain</a>
+              <a class="btn btn-ghost" href="#galeri">Lihat galeri</a>
+            </div>
+          </div>
+          <img src="assets/banner/banner-2.svg" alt="Ilustrasi beberapa kartu QR dengan gaya berbeda dan palet warna" width="640" height="520">
+        </div>
+        <div class="slide" data-tone="teal" role="group" aria-roledescription="slide" aria-label="3 dari 3">
+          <div class="text">
+            <span class="chip">⬇ Siap cetak</span>
+            <h2>Unduh resolusi HD hingga <em>4096 px.</em></h2>
+            <p>PNG transparan, JPG, atau SVG vektor. Tajam di poster, banner, kemasan dan kartu nama.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#buat">Buat & unduh</a>
+              <a class="btn btn-ghost" href="#faq">Tanya jawab</a>
+            </div>
+          </div>
+          <img src="assets/banner/banner-3.svg" alt="Ilustrasi kode QR besar berlabel HD dan tombol unduh 4096px" width="640" height="520">
+        </div>
+      </div>
+      <div class="car-ui">
+        <div class="dots" id="dots" role="tablist" aria-label="Pilih slide"></div>
+        <div class="arrows">
+          <button id="prev" aria-label="Slide sebelumnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button id="next" aria-label="Slide berikutnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- ---- strip statistik ---- -->
+    <div class="stats">
+      <div class="stat"><b>12</b><span>kategori isi QR</span></div>
+      <div class="stat"><b>12</b><span>pola titik</span></div>
+      <div class="stat"><b>6 × 9</b><span>kombinasi mata QR</span></div>
+      <div class="stat"><b>4096<small style="font-size:.5em"> px</small></b><span>resolusi unduhan maks.</span></div>
+    </div>
+  </div>
+
+  <!-- ---- BERANDA: FITUR ---- -->
+  <section class="band" id="fitur">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Kenapa QReily</span><h2>Generator QR yang benar-benar bisa kamu desain.</h2></div>
+        <p>Kebanyakan generator cuma memberi kotak hitam putih. Di QReily, setiap bagian kode QR bisa diatur: dari titik terkecil sampai bingkainya.</p>
+      </div>
+      <div class="features">
+        <article class="feature"><img src="assets/icons/feat-pattern.svg" alt=""><h3>12 pola titik</h3><p>Kotak, bulat, cair, garis, berlian, bintang, hati, dan lainnya. Atur juga jarak antartitik.</p></article>
+        <article class="feature"><img src="assets/icons/feat-eye.svg" alt=""><h3>Mata QR custom</h3><p>6 bingkai mata dan 9 bola mata, masing-masing bisa diberi warna sendiri.</p></article>
+        <article class="feature"><img src="assets/icons/feat-color.svg" alt=""><h3>Warna & gradasi</h3><p>Warna solid, gradasi linear atau radial, latar berwarna atau transparan.</p></article>
+        <article class="feature"><img src="assets/icons/feat-logo.svg" alt=""><h3>Logo di tengah</h3><p>Unggah logomu atau pakai ikon siap pakai. Area belakang logo dibersihkan otomatis.</p></article>
+        <article class="feature"><img src="assets/icons/feat-shape.svg" alt=""><h3>Bentuk QR bebas</h3><p>Kotak, rounded, lingkaran, squircle, segi enam, hati, sampai tunas kelapa Pramuka.</p></article>
+        <article class="feature"><img src="assets/icons/feat-frame.svg" alt=""><h3>Bingkai & border</h3><p>Label “Scan Me”, balon teks, lencana bulat. Pilih tebal, sudut, dan gaya garis border.</p></article>
+        <article class="feature"><img src="assets/icons/feat-hd.svg" alt=""><h3>Unduhan HD</h3><p>PNG atau JPG sampai 4096 px, atau SVG vektor yang tajam di ukuran berapa pun.</p></article>
+        <article class="feature"><img src="assets/icons/feat-fast.svg" alt=""><h3>Siap dalam 1 menit</h3><p>Template sekali klik dan tombol acak untuk inspirasi instan. Tanpa akun.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---- BERANDA: GALERI GAYA (diisi otomatis oleh JavaScript) ---- -->
+  <section class="band" id="galeri">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Galeri gaya</span><h2>Beberapa gaya yang bisa kamu buat.</h2></div>
+        <p>Semua contoh ini dibuat langsung oleh editor QReily. Klik salah satu untuk memakainya sebagai titik awal.</p>
+      </div>
+      <div class="showcase" id="showcase"></div>
+    </div>
+  </section>
+
+  <!-- ---- BERANDA: CARA KERJA ---- -->
+  <section class="band" id="cara">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Cara kerja</span><h2>Tiga langkah, satu menit.</h2></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="tag">±10 detik</span><div class="num">01</div><h3>Pilih kategori</h3><p>Website, WhatsApp, media sosial, Google Drive, Google Form, Wi-Fi, kontak, dan lainnya.</p></div>
+        <div class="step"><span class="tag">±20 detik</span><div class="num">02</div><h3>Isi judul & data</h3><p>Masukkan judul, link, nomor, atau teks. Formulir menyesuaikan kategori yang kamu pilih.</p></div>
+        <div class="step"><span class="tag">±30 detik</span><div class="num">03</div><h3>Desain & unduh</h3><p>Atur pola, warna, logo, bentuk, dan bingkai, lalu unduh dalam resolusi HD.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---- BERANDA: KATEGORI (diisi otomatis oleh JavaScript) ---- -->
+  <section class="band" id="kategori">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Kategori</span><h2>Mau QR untuk apa hari ini?</h2></div>
+        <p>Klik salah satu kategori untuk langsung mulai.</p>
+      </div>
+      <div class="cats" id="homeCats"></div>
+    </div>
+  </section>
+
+  <!-- ---- BERANDA: FAQ + AJAKAN ---- -->
+  <section class="band" id="faq">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="eyebrow">FAQ</span><h2>Pertanyaan yang sering muncul.</h2></div></div>
+      <div class="faq">
+        <details><summary>Apakah QReily gratis?</summary><p>Ya. Semua fitur desain dan unduhan HD bisa dipakai tanpa biaya dan tanpa membuat akun.</p></details>
+        <details><summary>Apakah kode QR-nya bisa kedaluwarsa?</summary><p>Tidak. QReily membuat QR statis: data langsung tersimpan di dalam kode, jadi akan terus berfungsi selama link atau datanya masih aktif.</p></details>
+        <details><summary>Resolusi apa yang sebaiknya saya pilih?</summary><p>1024 px cukup untuk layar dan media sosial. 2048 px untuk cetak A5–A4. 4096 px atau SVG untuk banner, spanduk, dan cetak besar.</p></details>
+        <details><summary>Kenapa QR saya susah dipindai?</summary><p>Biasanya karena kontras warna terlalu rendah, logo terlalu besar, atau warna terbalik (titik terang di latar gelap). Lihat indikator “Kemudahan pindai” di editor untuk saran.</p></details>
+        <details><summary>Bentuk hati atau lingkaran tetap bisa dipindai?</summary><p>Bisa. Kode QR aslinya tetap kotak di tengah; titik di sekelilingnya hanya hiasan untuk membentuk siluet.</p></details>
+        <details><summary>Data saya dikirim ke server?</summary><p>Tidak. Kode QR dibuat sepenuhnya di browser kamu. Isi QR dan logo yang kamu unggah tidak dikirim ke mana pun.</p></details>
+      </div>
+      <div class="cta">
+        <h2>Siap bikin QR yang beda dari yang lain?</h2>
+        <a class="btn" href="#buat">Mulai sekarang
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ==========================================================================
+     [HTML-04] LANGKAH 1: PILIH KATEGORI (#view-create)
+     ========================================================================== -->
+<section id="view-create" class="view" hidden>
+  <div class="wrap flow">
+    <div class="stepper" data-step="1"></div>
+    <h1>Pilih kategori kode QR</h1>
+    <p class="lead">Mau QR ini mengarah ke mana? Pilih salah satu, nanti formulirnya menyesuaikan.</p>
+    <div class="cats big" id="createCats"></div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     [HTML-05] LANGKAH 2: ISI DATA (#view-details)
+     Kolom formulir dibuat otomatis oleh JavaScript sesuai kategori [JS-09].
+     ========================================================================== -->
+<section id="view-details" class="view" hidden>
+  <div class="wrap flow">
+    <div class="stepper" data-step="2"></div>
+    <button class="back" data-go="create"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Ganti kategori</button>
+    <div class="form-card">
+      <form class="card" id="dataForm" novalidate>
+        <div class="form-head"><img id="formIcon" src="assets/icons/url.svg" alt=""><div><h2 id="formTitle">Link URL</h2><p class="muted" id="formDesc"></p></div></div>
+        <div class="field">
+          <label for="f_title">Judul QR <span class="req">*</span></label>
+          <input class="input" id="f_title" name="title" maxlength="60" placeholder="mis. Menu Kafe Senja">
+          <span class="help">Dipakai sebagai nama file dan pengingat. Tidak ikut tersimpan di dalam QR.</span>
+        </div>
+        <div id="formFields"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-soft" data-go="create">Kembali</button>
+          <button type="submit" class="btn btn-primary">Lanjut ke desain
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      <aside class="card side-tip">
+        <h3>Pratinjau isi QR</h3>
+        <div class="mini-qr" id="miniQR"></div>
+        <div class="payload" id="payloadBox">Isi formulir untuk melihat data yang akan disimpan di QR.</div>
+        <h3 style="margin-top:20px">Tips</h3>
+        <ul id="formTips"></ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     [HTML-06] LANGKAH 3: EDITOR DESAIN & UNDUH (#view-editor)
+     Kiri : pratinjau QR utama (#stage) + kotak unduh.
+     Kanan: tab pengaturan desain (isinya dibuat oleh JavaScript [JS-16]).
+     ========================================================================== -->
+<section id="view-editor" class="view" hidden>
+  <div class="wrap flow">
+    <div class="stepper" data-step="3"></div>
+    <div class="editor">
+      <div class="preview-col">
+        <!-- ---- pratinjau QR utama ---- -->
+        <div class="preview">
+          <div class="summary">
+            <img id="sumIcon" src="assets/icons/url.svg" alt="">
+            <div><b id="sumTitle">Contoh QR</b><span id="sumData">https://qreily.studio</span></div>
+            <button class="btn btn-soft" data-go="details">Ubah data</button>
+          </div>
+          <p class="sample-note" id="sampleNote" hidden>Ini data contoh. <a href="#buat">Isi datamu</a> supaya QR mengarah ke tujuanmu.</p>
+          <div class="stage" id="stage" aria-live="polite"></div>
+          <div class="scan"><span>Kemudahan pindai</span><div class="meter"><i id="scanBar"></i></div><b id="scanLabel">–</b></div>
+          <ul class="tips" id="scanTips"></ul>
+        </div>
+        <!-- ---- kotak unduh ---- -->
+        <div class="dl">
+          <h3>Unduh</h3>
+          <div class="seg" id="fmtSeg" role="group" aria-label="Format">
+            <button data-v="png" aria-pressed="true">PNG</button><button data-v="jpg" aria-pressed="false">JPG</button><button data-v="svg" aria-pressed="false">SVG</button>
+          </div>
+          <div class="seg" id="sizeSeg" role="group" aria-label="Resolusi">
+            <button data-v="1024" aria-pressed="false">1024</button><button data-v="2048" aria-pressed="true">2048 HD</button><button data-v="4096" aria-pressed="false">4096 UHD</button>
+          </div>
+          <div class="meta"><span id="dlDims">2048 × 2048 px</span><span id="dlName">qr.png</span></div>
+          <button class="btn btn-primary" id="dlBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Unduh QR</button>
+        </div>
+      </div>
+
+      <!-- ---- tab & panel pengaturan desain ---- -->
+      <div class="controls">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="panel" id="panel"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ==========================================================================
+     [HTML-07] FOOTER
+     ========================================================================== -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <img class="foot-logo" src="assets/logo/qreily-logo-light.svg" alt="QReily QR Studio" width="300" height="72">
+        <p>Studio desain kode QR. Buat, kreasikan, dan unduh QR yang mewakili brand-mu dalam satu menit.</p>
+        <div class="badges"><span>PNG</span><span>JPG</span><span>SVG</span><span>≤ 4096 px</span></div>
+      </div>
+      <div><h4>Produk</h4><ul><li><a href="#buat">Buat QR</a></li><li><a href="#fitur">Fitur</a></li><li><a href="#galeri">Galeri gaya</a></li><li><a href="#cara">Cara kerja</a></li></ul></div>
+      <div><h4>Kategori populer</h4><ul id="footCats"></ul></div>
+      <div><h4>Bantuan</h4><ul><li><a href="#faq">FAQ</a></li><li><a href="#faq">Tips agar mudah dipindai</a></li><li><a href="#faq">Privasi data</a></li></ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 QReily Studio. Dibuat dengan ♥ di Indonesia.</span><span>QR Code adalah merek dagang terdaftar DENSO WAVE INCORPORATED.</span></div>
+  </div>
+</footer>
+
+<!-- ==========================================================================
+     [HTML-08] TOAST (notifikasi kecil di bawah layar)
+     ========================================================================== -->
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ==========================================================================
+     [HTML-09] POPUP TINJAU (QR mini melayang)  -- FITUR BARU
+     Tampil otomatis saat QR utama tidak terlihat di editor. Gaya: [CSS-15], logika: [JS-21].
+     ========================================================================== -->
+<button type="button" class="peek" id="peek" hidden aria-label="Tinjau QR. Ketuk untuk kembali ke pratinjau utama">
+  <span class="peek-tag">Tinjau <i aria-hidden="true">👀</i></span>
+  <span class="peek-box" id="peekQR"></span>
+</button>
+
+<!-- ==========================================================================
+     [HTML-10] POPUP TERIMA KASIH (setelah unduh)  -- FITUR BARU
+     Teks ucapan bisa diedit langsung di bawah ini. Gaya: [CSS-16], logika: [JS-22].
+     ========================================================================== -->
+<div class="thanks" id="thanks" hidden role="dialog" aria-modal="true" aria-labelledby="thanksTitle">
+  <div class="thanks-card">
+    <button type="button" class="thanks-x" id="thanksX" aria-label="Tutup">&times;</button>
+    <img class="thanks-mark" src="assets/logo/qreily-mark.svg" alt="" width="64" height="64">
+    <h2 id="thanksTitle">Terima kasih! 🎉</h2>
+    <p>QR kamu sudah diunduh. Semoga bermanfaat ya!</p>
+    <button type="button" class="btn btn-primary" id="thanksHome" data-go="home">Kembali ke beranda</button>
+    <small>Tetap di halaman ini jika kamu ingin mengedit atau mengunduh lagi.</small>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     [HTML-11] PUSTAKA QR (dimuat dari CDN; cadangan ada di [JS-01])
+     ========================================================================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+<!-- ==========================================================================
+     [HTML-12] JAVASCRIPT APLIKASI
+     Semua logika ada di dalam satu blok di bawah ini, dibagi [JS-01] s/d [JS-23].
+     ========================================================================== -->
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const f=n=>Math.round(n*1000)/1000;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ==========================================================================
+   [JS-01] PEMUAT PUSTAKA QR
+   Jika CDN utama gagal, pustaka dimuat dari CDN cadangan.
+   ========================================================================== */
+function ensureLib(){
+  return new Promise(res=>{
+    if(window.qrcode) return res(true);
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false);
+    document.head.appendChild(s);
+  });
+}
+
+/* ==========================================================================
+   [JS-02] FUNGSI GEOMETRI
+   Pembuat path SVG: kotak melengkung (rr), lingkaran, poligon, hati, bintang.
+   ========================================================================== */
+function rr(x,y,w,h,tl=0,tr=0,br=0,bl=0){
+  return `M${f(x+tl)},${f(y)}H${f(x+w-tr)}`+(tr?`A${f(tr)},${f(tr)} 0 0 1 ${f(x+w)},${f(y+tr)}`:'')+
+  `V${f(y+h-br)}`+(br?`A${f(br)},${f(br)} 0 0 1 ${f(x+w-br)},${f(y+h)}`:'')+
+  `H${f(x+bl)}`+(bl?`A${f(bl)},${f(bl)} 0 0 1 ${f(x)},${f(y+h-bl)}`:'')+
+  `V${f(y+tl)}`+(tl?`A${f(tl)},${f(tl)} 0 0 1 ${f(x+tl)},${f(y)}`:'')+'Z';
+}
+const rra=(x,y,w,h,r)=>rr(x,y,w,h,r,r,r,r);
+const circ=(cx,cy,r)=>`M${f(cx-r)},${f(cy)}a${f(r)},${f(r)} 0 1 0 ${f(2*r)},0a${f(r)},${f(r)} 0 1 0 ${f(-2*r)},0Z`;
+const poly=pts=>'M'+pts.map(p=>f(p[0])+','+f(p[1])).join('L')+'Z';
+function heartPath(x,y,s){const P=(a,b)=>`${f(x+a*s)},${f(y+b*s)}`;
+  return `M${P(.5,.92)}C${P(.12,.66)} ${P(0,.42)} ${P(.06,.27)}C${P(.14,.07)} ${P(.4,.04)} ${P(.5,.24)}C${P(.6,.04)} ${P(.86,.07)} ${P(.94,.27)}C${P(1,.42)} ${P(.88,.66)} ${P(.5,.92)}Z`}
+function starPath(cx,cy,R,r,k=5){const pts=[];for(let i=0;i<k*2;i++){const a=-Math.PI/2+i*Math.PI/k,rad=i%2?r:R;pts.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad])}return poly(pts)}
+
+/* ==========================================================================
+   [JS-03] KATALOG GAYA: pola titik, mata, bentuk QR, bingkai, font
+   TIPS EDIT: tambah satu entri di objek terkait -> tombol pilihannya muncul otomatis di editor.
+   DOTS = pola titik | EYEF = bingkai mata | EYEB = bola mata
+   SHAPES = bentuk QR (contoh bentuk siluet kustom: lihat entri "tunas") | FRAMES, FONTS = bingkai & font
+   ========================================================================== */
+const DOTS={
+  square:{label:'Kotak',draw:(x,y,g)=>{const o=(1-g)/2;return rra(x+o,y+o,g,g,0)}},
+  rounded:{label:'Rounded',draw:(x,y,g)=>{const o=(1-g)/2;return rra(x+o,y+o,g,g,g*.32)}},
+  dots:{label:'Bulat',draw:(x,y,g)=>circ(x+.5,y+.5,g/2)},
+  fluid:{label:'Cair',draw:(x,y,g,nb)=>{const r=.5,T=!nb(0,-1),B=!nb(0,1),L=!nb(-1,0),R=!nb(1,0);return rr(x,y,1,1,T&&L?r:0,T&&R?r:0,B&&R?r:0,B&&L?r:0)}},
+  classy:{label:'Daun',draw:(x,y,g)=>{const o=(1-g)/2;return rr(x+o,y+o,g,g,g*.5,0,g*.5,0)}},
+  vertical:{label:'Garis tegak',draw:(x,y,g,nb)=>{const w=g*.78,o=(1-w)/2,r=w/2,T=!nb(0,-1),B=!nb(0,1);return rr(x+o,y,w,1,T?r:0,T?r:0,B?r:0,B?r:0)}},
+  horizontal:{label:'Garis datar',draw:(x,y,g,nb)=>{const h=g*.78,o=(1-h)/2,r=h/2,L=!nb(-1,0),R=!nb(1,0);return rr(x,y+o,1,h,L?r:0,R?r:0,R?r:0,L?r:0)}},
+  diamond:{label:'Berlian',draw:(x,y,g)=>{const o=(1-g)/2;return poly([[x+.5,y+o],[x+1-o,y+.5],[x+.5,y+1-o],[x+o,y+.5]])}},
+  star:{label:'Bintang',draw:(x,y,g)=>starPath(x+.5,y+.5,g*.58,g*.26)},
+  heart:{label:'Hati',draw:(x,y,g)=>{const s=g*1.08,o=(1-s)/2;return heartPath(x+o,y+o,s)}},
+  plus:{label:'Plus',draw:(x,y,g)=>{const a=g*.36,o=(1-g)/2,c=.5,h=a/2,e=g/2;return poly([[x+c-h,y+o],[x+c+h,y+o],[x+c+h,y+c-h],[x+c+e,y+c-h],[x+c+e,y+c+h],[x+c+h,y+c+h],[x+c+h,y+c+e],[x+c-h,y+c+e],[x+c-h,y+c+h],[x+c-e,y+c+h],[x+c-e,y+c-h],[x+c-h,y+c-h]])}},
+  tiny:{label:'Titik kecil',draw:(x,y,g)=>circ(x+.5,y+.5,g*.32)},
+};
+const EYEF={
+  square:{label:'Kotak',d:()=>rra(0,0,7,7,0)+rra(1,1,5,5,0)},
+  rounded:{label:'Rounded',d:()=>rra(0,0,7,7,2)+rra(1,1,5,5,1.2)},
+  extra:{label:'Bulat sudut',d:()=>rra(0,0,7,7,3.1)+rra(1,1,5,5,2.1)},
+  circle:{label:'Lingkaran',d:()=>circ(3.5,3.5,3.5)+circ(3.5,3.5,2.5)},
+  leaf:{label:'Daun',rot:true,d:()=>rr(0,0,7,7,3.2,0,3.2,0)+rr(1,1,5,5,2.2,0,2.2,0)},
+  drop:{label:'Tetes',rot:true,d:()=>rr(0,0,7,7,3.2,3.2,0,3.2)+rr(1,1,5,5,2.2,2.2,0,2.2)},
+};
+const EYEB={
+  square:{label:'Kotak',d:()=>rra(2,2,3,3,0)},
+  rounded:{label:'Rounded',d:()=>rra(2,2,3,3,.9)},
+  circle:{label:'Bulat',d:()=>circ(3.5,3.5,1.5)},
+  diamond:{label:'Berlian',d:()=>poly([[3.5,1.8],[5.2,3.5],[3.5,5.2],[1.8,3.5]])},
+  star:{label:'Bintang',d:()=>starPath(3.5,3.6,1.9,.85)},
+  heart:{label:'Hati',d:()=>heartPath(1.75,1.7,3.5)},
+  leaf:{label:'Daun',rot:true,d:()=>rr(2,2,3,3,1.5,0,1.5,0)},
+  drop:{label:'Tetes',rot:true,d:()=>rr(2,2,3,3,1.5,1.5,0,1.5)},
+  grid:{label:'Grid',d:()=>{let s='';for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=circ(2.5+i,2.5+j,.42);return s}},
+};
+/* --- Data siluet "Tunas Kelapa" (lambang Pramuka) ---
+   Koordinat dinormalisasi: kotak QR = [-1,1] x [-1,1], QR diletakkan di bagian "buah" kelapa.
+   TUNAS_PTS = garis bentuk (tempat titik hiasan), TUNAS_BG = garis latar (sedikit lebih tebal).
+   Dihasilkan dari gambar mockup bentuk tunas kelapa. */
+const TUNAS_PTS=[
+  2.027,1.558,1.993,1.558,1.908,1.52,1.855,1.48,1.803,1.428,1.748,1.359,1.702,1.279,1.645,1.14,
+  1.598,0.991,1.558,0.818,1.523,0.714,1.486,0.641,1.466,0.622,1.451,0.617,1.413,0.634,1.354,0.691,
+  1.203,0.91,1.041,1.071,0.956,1.132,0.829,1.201,0.726,1.247,0.587,1.293,0.426,1.33,0.392,1.331,
+  0.357,1.341,0.311,1.342,0.276,1.353,0.161,1.354,0.115,1.365,-0.104,1.364,-0.138,1.354,-0.242,1.353,
+  -0.276,1.342,-0.323,1.341,-0.357,1.331,-0.403,1.327,-0.541,1.293,-0.645,1.258,-0.726,1.224,-0.875,1.143,
+  -0.948,1.094,-1.06,1.008,-1.226,0.841,-1.325,0.718,-1.443,0.541,-1.523,0.403,-1.777,-0.104,-1.814,-0.196,
+  -1.811,-0.219,-1.802,-0.23,-1.688,-0.357,-1.664,-0.392,-1.607,-0.449,-1.584,-0.484,-1.527,-0.541,-1.503,-0.576,
+  -1.4,-0.68,-1.371,-0.72,-1.256,-0.835,-1.221,-0.858,-1.14,-0.938,-0.971,-1.071,-0.806,-1.178,-0.645,-1.258,
+  -0.587,-1.281,-0.53,-1.299,-0.495,-1.316,-0.323,-1.362,-0.276,-1.366,-0.242,-1.376,-0.196,-1.377,-0.161,-1.387,
+  -0.069,-1.389,-0.035,-1.399,0,-1.4,0.173,-1.399,0.219,-1.389,0.346,-1.387,0.38,-1.377,0.415,-1.376,
+  0.541,-1.35,0.645,-1.316,0.737,-1.27,0.818,-1.224,0.921,-1.146,1.077,-0.991,1.198,-0.833,1.336,-0.63,
+  1.411,-0.53,1.44,-0.501,1.463,-0.49,1.486,-0.493,1.523,-0.53,1.558,-0.599,1.569,-0.634,1.583,-0.691,
+  1.584,-0.749,1.595,-0.795,1.595,-1.025,1.584,-1.06,1.583,-1.117,1.573,-1.152,1.572,-1.186,1.546,-1.302,
+  1.489,-1.463,1.414,-1.624,1.408,-1.647,1.357,-1.751,1.304,-1.878,1.23,-2.027,1.166,-2.177,1.103,-2.304,
+  1.097,-2.327,1,-2.523,0.924,-2.695,0.861,-2.822,0.746,-3.087,0.654,-3.34,0.617,-3.49,0.616,-3.559,
+  0.605,-3.605,0.605,-3.651,0.616,-3.686,0.617,-3.801,0.627,-3.836,0.628,-3.916,0.639,-3.951,0.64,-4.009,
+  0.65,-4.043,0.651,-4.089,0.662,-4.124,0.663,-4.17,0.673,-4.204,0.674,-4.239,0.685,-4.273,0.697,-4.377,
+  0.719,-4.469,0.72,-4.504,0.744,-4.619,0.781,-4.769,0.792,-4.803,0.818,-4.85,0.841,-4.855,0.864,-4.841,
+  0.89,-4.803,0.947,-4.688,0.993,-4.55,1.092,-4.135,1.115,-4.055,1.149,-3.974,1.17,-3.939,1.198,-3.923,
+  1.221,-3.928,1.246,-3.962,1.25,-4.285,1.239,-4.331,1.238,-4.492,1.227,-4.527,1.226,-4.654,1.216,-4.688,
+  1.215,-4.815,1.204,-4.861,1.203,-4.999,1.193,-5.034,1.192,-5.206,1.188,-5.241,1.193,-5.425,1.218,-5.552,
+  1.253,-5.656,1.324,-5.817,1.336,-5.82,1.353,-5.748,1.354,-5.702,1.376,-5.61,1.377,-5.564,1.387,-5.529,
+  1.389,-5.471,1.399,-5.437,1.4,-5.379,1.41,-5.345,1.412,-5.299,1.449,-5.114,1.483,-4.988,1.529,-4.849,
+  1.604,-4.688,1.61,-4.665,1.742,-4.389,1.892,-4.02,1.938,-3.882,1.984,-3.709,2.009,-3.582,2.011,-3.502,
+  2.021,-3.467,2.021,-3.317,2.011,-3.283,2.009,-3.225,1.975,-3.052,1.956,-2.995,1.952,-2.96,1.886,-2.695,
+  1.871,-2.603,1.838,-2.465,1.837,-2.43,1.815,-2.338,1.814,-2.292,1.803,-2.258,1.802,-2.212,1.792,-2.177,
+  1.791,-2.096,1.78,-2.05,1.78,-1.601,1.791,-1.555,1.792,-1.486,1.802,-1.451,1.815,-1.348,1.852,-1.163,
+  1.869,-1.117,1.975,-0.68,1.976,-0.645,1.986,-0.61,1.988,-0.564,1.998,-0.53,1.998,-0.369,1.972,-0.253,
+  1.938,-0.161,1.889,-0.077,1.814,0.023,1.768,0.069,1.716,0.134,1.691,0.173,1.677,0.219,1.676,0.288,
+  1.688,0.38,1.725,0.541,1.742,0.587,1.76,0.668,1.817,0.841,1.921,1.083,2.007,1.233,2.076,1.371,
+  2.09,1.44,2.087,1.497,2.062,1.537
+];
+const TUNAS_BG=[
+  2.027,1.638,2.004,1.641,1.947,1.627,1.866,1.592,1.774,1.515,1.679,1.405,1.622,1.302,1.564,1.163,
+  1.518,1.014,1.477,0.841,1.445,0.749,1.428,0.736,1.382,0.791,1.273,0.956,1.087,1.14,1.002,1.201,
+  0.875,1.27,0.772,1.316,0.634,1.362,0.484,1.399,0.276,1.434,0.161,1.435,0.115,1.446,-0.104,1.445,
+  -0.138,1.435,-0.242,1.434,-0.403,1.408,-0.587,1.362,-0.772,1.293,-0.921,1.212,-1.106,1.077,-1.296,0.887,
+  -1.394,0.764,-1.512,0.587,-1.592,0.449,-1.858,-0.081,-1.894,-0.173,-1.894,-0.23,-1.878,-0.269,-1.572,-0.622,
+  -1.302,-0.904,-1.117,-1.065,-1.018,-1.14,-0.852,-1.247,-0.634,-1.35,-0.541,-1.385,-0.323,-1.442,-0.161,-1.468,
+  -0.069,-1.469,0,-1.48,0.173,-1.48,0.219,-1.469,0.346,-1.468,0.587,-1.419,0.691,-1.385,0.806,-1.327,
+  0.968,-1.215,1.146,-1.037,1.267,-0.879,1.44,-0.63,1.463,-0.613,1.476,-0.622,1.503,-0.714,1.504,-0.772,
+  1.514,-0.806,1.515,-0.991,1.491,-1.163,1.465,-1.279,1.408,-1.44,1.327,-1.624,0.781,-2.799,0.665,-3.064,
+  0.573,-3.317,0.536,-3.467,0.535,-3.536,0.524,-3.582,0.525,-3.674,0.535,-3.709,0.536,-3.824,0.547,-3.859,
+  0.548,-3.939,0.64,-4.527,0.712,-4.826,0.746,-4.895,0.772,-4.921,0.829,-4.935,0.898,-4.921,0.927,-4.895,
+  0.959,-4.849,1.028,-4.711,1.074,-4.573,1.139,-4.308,1.149,-4.296,1.151,-4.25,1.163,-4.242,1.167,-4.273,
+  1.155,-4.296,1.157,-4.469,1.147,-4.504,1.134,-4.803,1.124,-4.838,1.123,-4.976,1.112,-5.011,1.111,-5.195,
+  1.101,-5.23,1.111,-5.287,1.112,-5.448,1.138,-5.575,1.172,-5.679,1.241,-5.84,1.256,-5.867,1.287,-5.898,
+  1.336,-5.908,1.386,-5.898,1.419,-5.852,1.435,-5.725,1.468,-5.552,1.492,-5.322,1.529,-5.137,1.564,-5.011,
+  1.61,-4.872,1.823,-4.412,1.972,-4.043,2.064,-3.732,2.09,-3.605,2.091,-3.525,2.102,-3.49,2.102,-3.306,
+  2.091,-3.26,2.09,-3.202,1.918,-2.442,1.872,-2.154,1.871,-2.073,1.86,-2.027,1.86,-1.624,1.871,-1.578,
+  1.872,-1.509,1.933,-1.186,2.056,-0.703,2.079,-0.553,2.079,-0.346,2.053,-0.23,2.03,-0.161,1.996,-0.092,
+  1.889,0.062,1.783,0.184,1.757,0.253,1.769,0.357,1.806,0.518,1.898,0.818,2.001,1.06,2.076,1.186,
+  2.157,1.348,2.171,1.417,2.171,1.509,2.145,1.567,2.096,1.615
+];
+const flatToPts=a=>{const p=[];for(let i=0;i<a.length;i+=2)p.push([a[i],a[i+1]]);return p};
+const SHAPES={
+  square:{label:'Kotak'}, rounded:{label:'Rounded'},
+  circle:{label:'Lingkaran',base:()=>{const p=[];for(let i=0;i<120;i++){const t=i/120*Math.PI*2;p.push([Math.cos(t),Math.sin(t)])}return p}},
+  squircle:{label:'Squircle',base:()=>{const p=[];for(let i=0;i<160;i++){const t=i/160*Math.PI*2,c=Math.cos(t),s=Math.sin(t);p.push([Math.sign(c)*Math.abs(c)**.5,Math.sign(s)*Math.abs(s)**.5])}return p}},
+  hexagon:{label:'Segi enam',base:()=>{const p=[];for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;p.push([Math.cos(a),Math.sin(a)])}return p}},
+  heart:{label:'Hati',base:()=>{const p=[];for(let i=0;i<200;i++){const t=i/200*Math.PI*2,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);p.push([x/17,(-y-1.5)/17])}return p}},
+  tunas:{label:'Tunas Kelapa',vb:'-2.11 -6.12 4.5 7.98',base:()=>flatToPts(TUNAS_PTS),bgBase:()=>flatToPts(TUNAS_BG)},
+};
+const FRAMES={
+  none:{label:'Tanpa'}, border:{label:'Border'}, bottom:{label:'Label bawah'}, top:{label:'Label atas'}, bubble:{label:'Balon'}, badge:{label:'Lencana'},
+};
+const FONTS={
+  sans:{label:'Sans tebal',css:"'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif",w:900},
+  clean:{label:'Sans bersih',css:"Verdana,'DejaVu Sans',Geneva,sans-serif",w:700},
+  serif:{label:'Serif',css:"Georgia,'Times New Roman',serif",w:700},
+  mono:{label:'Mono',css:"'Courier New',Courier,monospace",w:700},
+  condensed:{label:'Ramping',css:"Impact,'Arial Narrow','Helvetica Neue',sans-serif",w:400},
+  script:{label:'Santai',css:"'Comic Sans MS','Chalkboard SE','Trebuchet MS',cursive",w:700},
+};
+
+/* ==========================================================================
+   [JS-04] UTILITAS POLIGON UNTUK BENTUK QR
+   Menghitung seberapa besar bentuk harus dibuat agar QR muat di dalamnya.
+   ========================================================================== */
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+const fitCache={};
+function fitFactor(type){ // minimal scale so unit square [-1,1]^2 fits inside base polygon
+  if(fitCache[type]) return fitCache[type];
+  const base=SHAPES[type].base(); const samp=[];
+  for(let i=0;i<=24;i++){const t=-1+i/12;samp.push([t,-1],[t,1],[-1,t],[1,t])}
+  let lo=1,hi=5; for(let k=0;k<30;k++){const m=(lo+hi)/2;const P=base.map(p=>[p[0]*m,p[1]*m]);if(samp.every(s=>inPoly(s[0],s[1],P)))hi=m;else lo=m}
+  return fitCache[type]={base,K:hi};
+}
+
+/* ==========================================================================
+   [JS-05] MATRIKS QR
+   Mengubah teks menjadi kotak gelap/terang memakai pustaka qrcode-generator.
+   ========================================================================== */
+function makeMatrix(text,ecl){
+  if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+  const q=qrcode(0,ecl); q.addData(text||' '); q.make();
+  const n=q.getModuleCount(); return {n,dark:(r,c)=>q.isDark(r,c)};
+}
+
+/* ==========================================================================
+   [JS-06] DESAIN AWAL & TEMPLATE (PRESETS)
+   DEFAULT = tampilan awal editor. PRESETS = daftar template satu klik (tab Template).
+   ========================================================================== */
+const DEFAULT={
+  ecl:'auto',
+  dot:{style:'rounded',scale:.92},
+  eye:{frame:'rounded',ball:'rounded'},
+  color:{mode:'solid',c1:'#0E1B2C',c2:'#FF5A36',angle:45,eyeCustom:false,eyeFrame:'#0E1B2C',eyeBall:'#FF5A36',bg:'#FFFFFF',transparent:false},
+  logo:{src:null,key:null,size:.22,back:'circle',backColor:'#FFFFFF',clear:true},
+  shape:{type:'square',margin:2,density:.55,outline:false,outlineColor:'#0E1B2C',outlineWidth:.6},
+  frame:{style:'none',text:'SCAN ME',font:'sans',textSize:72,color:'#0E1B2C',textColor:'#FFFFFF',width:16,radius:48,padding:4,dash:'solid'},
+};
+
+const PRESETS=[
+  {name:'Klasik',p:{dot:{style:'square',scale:1},eye:{frame:'square',ball:'square'},color:{mode:'solid',c1:'#000000',eyeCustom:false,bg:'#FFFFFF'},shape:{type:'square'},frame:{style:'none'}}},
+  {name:'Coral Pop',p:{dot:{style:'rounded',scale:.9},eye:{frame:'extra',ball:'circle'},color:{mode:'solid',c1:'#0E1B2C',eyeCustom:true,eyeFrame:'#FF5A36',eyeBall:'#0E1B2C',bg:'#FFFFFF'},shape:{type:'square'},frame:{style:'bottom',text:'SCAN ME',color:'#FF5A36',textColor:'#FFFFFF',radius:56}}},
+  {name:'Cair Teal',p:{dot:{style:'fluid',scale:1},eye:{frame:'leaf',ball:'leaf'},color:{mode:'linear',c1:'#0B6E66',c2:'#12B5A6',angle:135,eyeCustom:false,bg:'#FFFFFF'},shape:{type:'rounded'},frame:{style:'border',color:'#12B5A6',width:14,radius:64}}},
+  {name:'Titik Ceria',p:{dot:{style:'dots',scale:.86},eye:{frame:'circle',ball:'circle'},color:{mode:'radial',c1:'#7C3AED',c2:'#EC4899',eyeCustom:false,bg:'#FFFFFF'},shape:{type:'circle',density:.55},frame:{style:'badge',text:'SCAN UNTUK INFO',color:'#7C3AED',textColor:'#FFFFFF'}}},
+  {name:'Hati Manis',p:{dot:{style:'heart',scale:.95},eye:{frame:'extra',ball:'heart'},color:{mode:'linear',c1:'#E11D48',c2:'#FB7185',angle:90,eyeCustom:false,bg:'#FFF1F2'},shape:{type:'heart',density:.5},frame:{style:'none'}}},
+  {name:'Garis Modern',p:{dot:{style:'vertical',scale:.95},eye:{frame:'drop',ball:'drop'},color:{mode:'solid',c1:'#1E293B',eyeCustom:true,eyeFrame:'#2F6BFF',eyeBall:'#2F6BFF',bg:'#FFFFFF'},shape:{type:'square'},frame:{style:'bubble',text:'Pindai di sini',font:'clean',color:'#2F6BFF',textColor:'#FFFFFF',width:12,radius:40}}},
+  {name:'Emas Elegan',p:{dot:{style:'diamond',scale:1},eye:{frame:'leaf',ball:'diamond'},color:{mode:'linear',c1:'#8A6417',c2:'#D4A72C',angle:45,eyeCustom:false,bg:'#FFFDF6'},shape:{type:'hexagon',density:.45},frame:{style:'none'}}},
+  {name:'Sticker',p:{dot:{style:'classy',scale:.95},eye:{frame:'rounded',ball:'grid'},color:{mode:'solid',c1:'#0E1B2C',eyeCustom:true,eyeFrame:'#0E1B2C',eyeBall:'#F59E0B',bg:'#FFFFFF'},shape:{type:'squircle',density:.5},frame:{style:'top',text:'SCAN ME!',font:'condensed',color:'#FFC93C',textColor:'#0E1B2C',radius:70}}},
+  {name:'Bintang Malam',p:{dot:{style:'star',scale:1},eye:{frame:'circle',ball:'star'},color:{mode:'radial',c1:'#1E1B4B',c2:'#4338CA',eyeCustom:false,bg:'#FFFFFF'},shape:{type:'square'},frame:{style:'border',color:'#1E1B4B',width:10,radius:24,dash:'dashed'}}},
+];
+function deepMerge(t,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])){t[k]=t[k]||{};deepMerge(t[k],s[k])}else t[k]=s[k]}return t}
+function applyPreset(base,p){const st=deepMerge(clone(base),p);return st}
+
+/* ==========================================================================
+   [JS-07] RENDERER: menggambar QR menjadi SVG
+   renderSVG(teks, desain) -> {svg, W, H, n}. Dipakai pratinjau, galeri, popup Tinjau, dan unduhan.
+   HATI-HATI: bagian ini inti aplikasi, ubah seperlunya saja.
+   ========================================================================== */
+let uid=0;
+function lum(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return 1;const v=[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+const contrast=(a,b)=>{const A=lum(a),B=lum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)};
+const effECL=st=>st.ecl==='auto'?(st.logo.src?'H':'M'):st.ecl;
+
+function renderSVG(text,st){
+  const id='q'+(++uid);
+  const {n,dark}=makeMatrix(text,effECL(st));
+  const C=st.color, S=st.shape, L=st.logo, FR=st.frame;
+  const g=st.dot.scale, drawDot=(DOTS[st.dot.style]||DOTS.square).draw;
+  const bgFill=C.transparent?'none':C.bg;
+
+  /* --- shape geometry (module units, QR occupies [0,n]) --- */
+  let bx0,by0,bw,bh,bgPath,decoPoly=null;
+  const gap=1;
+  if(S.type==='square'||S.type==='rounded'||!SHAPES[S.type]){
+    const m=S.margin; bx0=by0=-m; bw=bh=n+2*m;
+    const rad=S.type==='rounded'?bw*.12:0;
+    bgPath=rra(bx0,by0,bw,bh,rad);
+  }else{
+    const {base,K}=fitFactor(S.type), c=n/2, a=n/2+gap;
+    const R=K*a+.6, Rb=R+1.1;
+    decoPoly=base.map(p=>[c+p[0]*R,c+p[1]*R]);
+    const bgBase=SHAPES[S.type].bgBase; // bentuk tertentu (mis. Tunas Kelapa) punya garis latar sendiri
+    const bgPoly=bgBase?bgBase().map(p=>[c+p[0]*R,c+p[1]*R]):base.map(p=>[c+p[0]*Rb,c+p[1]*Rb]);
+    const xs=bgPoly.map(p=>p[0]), ys=bgPoly.map(p=>p[1]);
+    bx0=Math.min(...xs)-.6; by0=Math.min(...ys)-.6; bw=Math.max(...xs)+.6-bx0; bh=Math.max(...ys)+.6-by0;
+    bgPath=poly(bgPoly);
+  }
+
+  /* --- logo exclusion --- */
+  const Ls=n*L.size, lx=(n-Ls)/2, pad=Ls*.1;
+  const ex=L.src&&L.clear?[lx-pad,lx+Ls+pad]:null;
+  const isFinder=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+
+  /* --- collect cells --- */
+  const cells=new Map(); const key=(r,c)=>r*10007+c;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    if(!dark(r,c)||isFinder(r,c)) continue;
+    if(ex&&c+1>ex[0]&&c<ex[1]&&r+1>ex[0]&&r<ex[1]) continue;
+    cells.set(key(r,c),[r,c]);
+  }
+  if(decoPoly){
+    const hash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+    for(let r=Math.floor(by0);r<by0+bh;r++)for(let c=Math.floor(bx0);c<bx0+bw;c++){
+      if(r>=-gap&&r<n+gap&&c>=-gap&&c<n+gap) continue;
+      if(hash(r,c)>S.density) continue;
+      if(inPoly(c,r,decoPoly)&&inPoly(c+1,r,decoPoly)&&inPoly(c,r+1,decoPoly)&&inPoly(c+1,r+1,decoPoly)) cells.set(key(r,c),[r,c]);
+    }
+  }
+  let body='';
+  cells.forEach(([r,c])=>{body+=drawDot(c,r,g,(dx,dy)=>cells.has(key(r+dy,c+dx)))});
+
+  /* --- fills --- */
+  let defs='', fill=C.c1;
+  if(C.mode!=='solid'){
+    const cx=bx0+bw/2, cy=by0+bh/2;
+    if(C.mode==='linear'){
+      const a=(C.angle-90)*Math.PI/180, hl=Math.max(bw,bh)/2;
+      defs+=`<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f(cx-Math.cos(a)*hl)}" y1="${f(cy-Math.sin(a)*hl)}" x2="${f(cx+Math.cos(a)*hl)}" y2="${f(cy+Math.sin(a)*hl)}"><stop offset="0" stop-color="${C.c1}"/><stop offset="1" stop-color="${C.c2}"/></linearGradient>`;
+    }else{
+      defs+=`<radialGradient id="${id}g" gradientUnits="userSpaceOnUse" cx="${f(cx)}" cy="${f(cy)}" r="${f(Math.max(bw,bh)*.62)}"><stop offset="0" stop-color="${C.c1}"/><stop offset="1" stop-color="${C.c2}"/></radialGradient>`;
+    }
+    fill=`url(#${id}g)`;
+  }
+  const eyeFrameFill=C.eyeCustom?C.eyeFrame:fill, eyeBallFill=C.eyeCustom?C.eyeBall:fill;
+
+  /* --- eyes --- */
+  const EF=EYEF[st.eye.frame]||EYEF.square, EB=EYEB[st.eye.ball]||EYEB.square;
+  let eyes='';
+  [[0,0,0],[n-7,0,90],[0,n-7,-90]].forEach(([x,y,rot])=>{
+    const tf=`translate(${x} ${y})`;
+    eyes+=`<g transform="${tf}"><path fill-rule="evenodd" fill="${eyeFrameFill}" d="${EF.d()}"${EF.rot&&rot?` transform="rotate(${rot} 3.5 3.5)"`:''}/><path fill="${eyeBallFill}" d="${EB.d()}"${EB.rot&&rot?` transform="rotate(${rot} 3.5 3.5)"`:''}/></g>`;
+  });
+
+  /* --- logo --- */
+  let logo='';
+  if(L.src){
+    if(L.back==='circle') logo+=`<circle cx="${f(n/2)}" cy="${f(n/2)}" r="${f(Ls/2+pad*.8)}" fill="${L.backColor}"/>`;
+    else if(L.back==='square') logo+=`<path fill="${L.backColor}" d="${rra(lx-pad*.8,lx-pad*.8,Ls+pad*1.6,Ls+pad*1.6,Ls*.18)}"/>`;
+    const inset=L.back==='circle'?Ls*.12:0;
+    logo+=`<image href="${esc(L.src)}" x="${f(lx+inset)}" y="${f(lx+inset)}" width="${f(Ls-2*inset)}" height="${f(Ls-2*inset)}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+
+  const outline=S.outline?` stroke="${S.outlineColor}" stroke-width="${f(S.outlineWidth)}"`:'';
+  const tileInner=`<path d="${bgPath}" fill="${bgFill}"${outline}/><path d="${body}" fill="${fill}"/>${eyes}${logo}`;
+
+  /* --- frame composition (px space, tile width = 1000) --- */
+  const TS=1000, k=TS/bw, QW=TS, QH=bh*k;
+  const P=FR.padding/100*TS, bwid=FR.width, rad=FR.radius, fc=FR.color, tc=FR.textColor;
+  const font=FONTS[FR.font]||FONTS.sans, fs=FR.textSize, LH=fs*1.9;
+  const txt=esc(FR.text||'');
+  const textEl=(x,y,extra='')=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-family="${esc(font.css)}" font-weight="${font.w}" font-size="${fs}" letter-spacing="${f(fs*.04)}" fill="${tc}"${extra}>${txt}</text>`;
+  const dashAttr=w=>FR.dash==='dashed'?` stroke-dasharray="${f(w*3)} ${f(w*2)}"`:FR.dash==='dotted'?` stroke-dasharray="0.01 ${f(w*2)}" stroke-linecap="round"`:'';
+  const strokeRect=(x,y,w,h,r,sw)=>{
+    if(FR.dash==='double'){const t=sw/3;return `<path d="${rra(x+t/2,y+t/2,w-t,h-t,Math.max(r-t/2,0))}" fill="none" stroke="${fc}" stroke-width="${f(t)}"/><path d="${rra(x+sw-t/2,y+sw-t/2,w-2*sw+t,h-2*sw+t,Math.max(r-sw+t/2,0))}" fill="none" stroke="${fc}" stroke-width="${f(t)}"/>`}
+    return `<path d="${rra(x+sw/2,y+sw/2,w-sw,h-sw,Math.max(r-sw/2,0))}" fill="none" stroke="${fc}" stroke-width="${f(sw)}"${dashAttr(sw)}/>`;
+  };
+  const tile=(ox,oy)=>`<g transform="translate(${f(ox)} ${f(oy)}) scale(${f(k)}) translate(${f(-bx0)} ${f(-by0)})">${tileInner}</g>`;
+
+  let W,H,out='';
+  const style=FR.style;
+  if(style==='border'){
+    const e=P+bwid; W=QW+2*e; H=QH+2*e;
+    out+=`<path d="${rra(0,0,W,H,rad)}" fill="${bgFill}"/>`+strokeRect(0,0,W,H,rad,bwid)+tile(e,e);
+  }else if(style==='bottom'||style==='top'){
+    const e=P+bwid; W=QW+2*e; H=QH+2*e+LH-bwid;
+    const innerY=style==='top'?LH:bwid;
+    out+=`<path d="${rra(0,0,W,H,rad)}" fill="${fc}"/>`;
+    out+=`<path d="${rra(bwid,innerY,W-2*bwid,QH+2*P,Math.max(rad-bwid,0))}" fill="${C.transparent?'#FFFFFF':C.bg}"/>`;
+    out+=tile(e,innerY+P);
+    out+=textEl(W/2,style==='top'?LH/2:innerY+QH+2*P+LH/2);
+  }else if(style==='bubble'){
+    const e=P+bwid, gapB=fs*.7, pillH=LH; W=QW+2*e; H=QH+2*e+gapB+pillH;
+    const pillW=Math.min(W,Math.max(W*.55,(FR.text||'').length*fs*.72+fs*1.6)), px=(W-pillW)/2, py=QH+2*e+gapB;
+    out+=`<path d="${rra(0,0,W,QH+2*e,rad)}" fill="${bgFill}"/>`+strokeRect(0,0,W,QH+2*e,rad,bwid)+tile(e,e);
+    out+=`<path d="M${f(W/2-fs*.45)},${f(py+1)}L${f(W/2)},${f(py-gapB*.75)}L${f(W/2+fs*.45)},${f(py+1)}Z" fill="${fc}"/>`;
+    out+=`<path d="${rra(px,py,pillW,pillH,pillH/2)}" fill="${fc}"/>`+textEl(W/2,py+pillH/2);
+  }else if(style==='badge'){
+    const Rc=Math.hypot(QW,QH)/2+P, T=Math.max(LH*1.05,bwid*2); W=H=2*(Rc+T); const cx=W/2, cy=H/2, rm=Rc+T/2;
+    out+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(Rc+T)}" fill="${fc}"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(Rc)}" fill="${C.transparent?'#FFFFFF':C.bg}"/>`;
+    out+=`<defs><path id="${id}arc" d="M${f(cx-rm)},${f(cy)}A${f(rm)},${f(rm)} 0 0 1 ${f(cx+rm)},${f(cy)}"/></defs>`;
+    out+=`<text text-anchor="middle" dominant-baseline="central" font-family="${esc(font.css)}" font-weight="${font.w}" font-size="${fs}" letter-spacing="${f(fs*.12)}" fill="${tc}"><textPath href="#${id}arc" startOffset="50%">${txt}</textPath></text>`;
+    for(let i=-1;i<=1;i++){const a=Math.PI/2+i*.22;out+=`<circle cx="${f(cx+Math.cos(a)*rm)}" cy="${f(cy+Math.sin(a)*rm)}" r="${f(fs*.16)}" fill="${tc}"/>`}
+    out+=tile(cx-QW/2,cy-QH/2);
+  }else{
+    W=QW; H=QH; out+=tile(0,0);
+  }
+  W=Math.ceil(W); H=Math.ceil(H);
+  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs?`<defs>${defs}</defs>`:''}${out}</svg>`,W,H,n};
+}
+
+/* ==========================================================================
+   [JS-08] SKOR KEMUDAHAN PINDAI
+   Menilai kontras, ukuran logo, dll. dan memberi saran di bawah pratinjau.
+   ========================================================================== */
+function scanScore(st){
+  const C=st.color; let s=100; const tips=[];
+  const fgs=C.mode==='solid'?[C.c1]:[C.c1,C.c2]; if(C.eyeCustom) fgs.push(C.eyeFrame,C.eyeBall);
+  const bg=C.transparent?'#FFFFFF':C.bg;
+  const minC=Math.min(...fgs.map(x=>contrast(x,bg)));
+  if(minC<3){s-=50;tips.push('Kontras warna terlalu rendah. Gelapkan warna QR atau terangkan latarnya.')}
+  else if(minC<4.5){s-=22;tips.push('Kontras warna agak rendah. Coba warna QR yang lebih gelap.')}
+  if(fgs.some(x=>lum(x)>lum(bg))){s-=15;tips.push('Warna QR lebih terang dari latar. Sebagian aplikasi kamera sulit membacanya.')}
+  if(st.logo.src){ if(effECL(st)!=='H'){s-=20;tips.push('Pakai koreksi error “H” saat ada logo (tab Lanjutan).')} if(st.logo.size>.27){s-=15;tips.push('Logo cukup besar. Perkecil ke ≤ 25% agar aman.')} }
+  if(st.dot.scale<.75){s-=10;tips.push('Titik terlalu kecil. Naikkan ukuran titik.')}
+  if(['star','heart','plus','tiny'].includes(st.dot.style)){s-=8}
+  if(st.shape.type==='square'&&st.frame.style==='none'&&st.shape.margin<1){s-=10;tips.push('Beri margin minimal 1 agar QR punya ruang kosong di tepi.')}
+  if(st.shape.type==='tunas'){s-=5;tips.push('Bentuk Tunas Kelapa membuat QR inti lebih kecil. Unduh minimal 2048 px agar mudah dipindai.')}
+  if(C.transparent){tips.push('Latar transparen: pastikan ditempel di permukaan terang.')}
+  s=Math.max(5,Math.min(100,s));
+  return {s,tips,label:s>=80?'Mudah':s>=55?'Cukup':'Berisiko',color:s>=80?'var(--ok)':s>=55?'var(--warn)':'var(--bad)'};
+}
+
+/* ==========================================================================
+   [JS-09] KATEGORI QR & FORMULIR
+   CATS = daftar kategori. Tiap kategori: kolom formulir (fields), cara membuat isi QR (build),
+   tips, dan validasi. Tambah kategori baru dengan menambah satu entri + ikon di assets/icons/.
+   ========================================================================== */
+const ICON=k=>`assets/icons/${k}.svg`;
+const SOCIAL={instagram:{l:'Instagram',u:v=>`https://instagram.com/${v}`},tiktok:{l:'TikTok',u:v=>`https://www.tiktok.com/@${v}`},facebook:{l:'Facebook',u:v=>`https://facebook.com/${v}`},youtube:{l:'YouTube',u:v=>`https://youtube.com/@${v}`},x:{l:'X / Twitter',u:v=>`https://x.com/${v}`},linkedin:{l:'LinkedIn',u:v=>`https://www.linkedin.com/in/${v}`},threads:{l:'Threads',u:v=>`https://www.threads.net/@${v}`}};
+const normUrl=v=>{v=(v||'').trim();if(!v)return '';return /^[a-z][a-z0-9+.-]*:/i.test(v)?v:'https://'+v};
+const normPhone=v=>{let d=(v||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);if(d.startsWith('0'))d='62'+d.slice(1);return d.replace(/\D/g,'')};
+const wifiEsc=v=>(v||'').replace(/([\\;,:"])/g,'\\$1');
+const CATS=[
+  {k:'url',name:'Link URL',desc:'Website, toko online, portofolio',fields:[{id:'url',label:'Alamat URL',ph:'https://contoh.com',req:true,help:'Bisa tanpa https:// — akan ditambahkan otomatis.'}],
+    build:d=>normUrl(d.url),tips:['Gunakan link yang permanen agar QR tidak mati.','Link pendek membuat pola QR lebih sederhana dan mudah dipindai.'],
+    validate:d=>d.url&&!/\.|localhost/.test(d.url)?{url:'Alamat URL sepertinya belum lengkap.'}:null},
+  {k:'whatsapp',name:'WhatsApp',desc:'Chat langsung ke nomormu',fields:[{id:'phone',label:'Nomor WhatsApp',ph:'0812 3456 7890',req:true,type:'tel',help:'Awalan 0 otomatis diubah menjadi 62.'},{id:'msg',label:'Pesan awal (opsional)',ph:'Halo, saya mau tanya…',type:'textarea'}],
+    build:d=>`https://wa.me/${normPhone(d.phone)}`+(d.msg?`?text=${encodeURIComponent(d.msg)}`:''),tips:['Pesan awal membantu pelanggan memulai chat.','Cocok untuk stiker meja, kemasan, dan brosur.'],
+    validate:d=>normPhone(d.phone).length<9?{phone:'Nomor terlalu pendek.'}:null},
+  {k:'sosmed',name:'Media Sosial',desc:'Instagram, TikTok, YouTube, dll.',social:true,fields:[{id:'user',label:'Username atau link profil',ph:'@namaakun',req:true,help:'Tulis username (tanpa @ juga boleh) atau tempel link profil lengkap.'}],
+    build:d=>{const v=(d.user||'').trim();if(/^https?:\/\//i.test(v)||/\.(com|net)\//i.test(v))return normUrl(v);return (SOCIAL[d.platform]||SOCIAL.instagram).u(v.replace(/^@/,''))},
+    tips:['Pastikan akun tidak dikunci (private) agar pengunjung bisa melihat profil.','Tambahkan bingkai “Follow kami” supaya orang tahu tujuannya.']},
+  {k:'gdrive',name:'Google Drive',desc:'File, folder, atau dokumen',fields:[{id:'url',label:'Link Google Drive',ph:'https://drive.google.com/…',req:true,help:'Atur akses berbagi ke “Siapa saja yang memiliki link”.'}],
+    build:d=>normUrl(d.url),tips:['Cek izin berbagi sebelum mencetak QR.','Untuk folder, bagikan foldernya, bukan file satu per satu.'],
+    validate:d=>d.url&&!/google\.com|goo\.gl/i.test(d.url)?{url:'Ini bukan link Google Drive/Docs.'}:null},
+  {k:'gform',name:'Google Form',desc:'Survei, pendaftaran, absensi',fields:[{id:'url',label:'Link Google Form',ph:'https://forms.gle/…',req:true}],
+    build:d=>normUrl(d.url),tips:['Pakai link pendek forms.gle dari tombol “Kirim”.','Cocok untuk absensi acara dan survei kepuasan.'],
+    validate:d=>d.url&&!/forms\.gle|docs\.google\.com\/forms|google\.com/i.test(d.url)?{url:'Ini bukan link Google Form.'}:null},
+  {k:'email',name:'Email',desc:'Kirim email dengan subjek siap',fields:[{id:'to',label:'Alamat email',ph:'halo@contoh.com',req:true,type:'email'},{id:'sub',label:'Subjek (opsional)',ph:'Pertanyaan produk'},{id:'body',label:'Isi pesan (opsional)',type:'textarea'}],
+    build:d=>{const q=[];if(d.sub)q.push('subject='+encodeURIComponent(d.sub));if(d.body)q.push('body='+encodeURIComponent(d.body));return `mailto:${d.to.trim()}`+(q.length?'?'+q.join('&'):'')},
+    tips:['Subjek siap pakai memudahkan kamu memilah email masuk.'],validate:d=>d.to&&!/^\S+@\S+\.\S+$/.test(d.to)?{to:'Format email belum benar.'}:null},
+  {k:'phone',name:'Telepon',desc:'Langsung menelepon nomormu',fields:[{id:'phone',label:'Nomor telepon',ph:'+62 21 555 0123',req:true,type:'tel'}],
+    build:d=>`tel:${d.phone.replace(/[^\d+]/g,'')}`,tips:['Sertakan kode negara (+62) bila QR dipakai lintas negara.']},
+  {k:'sms',name:'SMS',desc:'Pesan teks otomatis',fields:[{id:'phone',label:'Nomor tujuan',ph:'0812 3456 7890',req:true,type:'tel'},{id:'msg',label:'Pesan',ph:'DAFTAR NAMA',type:'textarea'}],
+    build:d=>`SMSTO:${d.phone.replace(/[^\d+]/g,'')}:${d.msg||''}`,tips:['Cocok untuk kuis, voting, dan pendaftaran via SMS.']},
+  {k:'wifi',name:'Wi-Fi',desc:'Sambung Wi-Fi tanpa ketik sandi',fields:[{id:'ssid',label:'Nama jaringan (SSID)',ph:'KafeSenja_5G',req:true},{id:'pass',label:'Kata sandi',ph:'••••••••'},{id:'enc',label:'Keamanan',type:'select',opts:[['WPA','WPA/WPA2/WPA3'],['WEP','WEP'],['nopass','Tanpa sandi']]},{id:'hidden',label:'Jaringan tersembunyi',type:'check'}],
+    build:d=>`WIFI:T:${d.enc||'WPA'};S:${wifiEsc(d.ssid)};`+(d.enc==='nopass'?'':`P:${wifiEsc(d.pass)};`)+(d.hidden?'H:true;':'')+';',tips:['Nama jaringan dan sandi harus persis sama, termasuk huruf besar-kecil.','Pasang di meja kafe atau ruang tamu.']},
+  {k:'text',name:'Teks',desc:'Pesan, kode voucher, catatan',fields:[{id:'text',label:'Teks',ph:'Tulis pesanmu di sini…',req:true,type:'textarea',help:'Maksimal ±500 karakter agar mudah dipindai.'}],
+    build:d=>d.text,tips:['Teks pendek = pola lebih renggang = lebih mudah dipindai.']},
+  {k:'location',name:'Lokasi',desc:'Titik Google Maps',fields:[{id:'q',label:'Alamat, nama tempat, atau link Maps',ph:'Monas, Jakarta',req:true,help:'Bisa juga koordinat, mis. -6.1754, 106.8272'}],
+    build:d=>{const v=d.q.trim();return /^https?:\/\//i.test(v)?v:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`},tips:['Untuk lokasi presisi, salin link “Bagikan” dari Google Maps.']},
+  {k:'vcard',name:'Kontak (vCard)',desc:'Simpan kontak sekali pindai',fields:[{id:'name',label:'Nama lengkap',ph:'Rina Pratama',req:true},{id:'org',label:'Perusahaan / jabatan',ph:'QReily Studio · Desainer'},{id:'tel',label:'Telepon',ph:'0812 3456 7890',type:'tel'},{id:'mail',label:'Email',ph:'rina@contoh.com',type:'email'},{id:'web',label:'Website',ph:'contoh.com'}],
+    build:d=>['BEGIN:VCARD','VERSION:3.0',`N:${d.name};;;;`,`FN:${d.name}`,d.org?`ORG:${d.org}`:'',d.tel?`TEL;TYPE=CELL:${d.tel}`:'',d.mail?`EMAIL:${d.mail}`:'',d.web?`URL:${normUrl(d.web)}`:'','END:VCARD'].filter(Boolean).join('\n'),
+    tips:['Cocok untuk kartu nama: sekali pindai, kontak langsung tersimpan.','Isi seperlunya, makin sedikit data makin mudah dipindai.']},
+];
+const catBy=k=>CATS.find(c=>c.k===k);
+
+/* ==========================================================================
+   [JS-10] STATE APLIKASI
+   Data yang sedang dipakai: kategori, isi formulir, desain, format & ukuran unduhan.
+   ========================================================================== */
+const app={
+  cat:null, form:{}, title:'', payload:'',
+  design:clone(DEFAULT),
+  fmt:'png', size:2048, tab:'template', sample:true,
+};
+const SAMPLE_PAYLOAD='https://qreily.studio';
+
+/* ==========================================================================
+   [JS-11] ROUTING (pindah halaman lewat #hash)
+   #buat = langkah 1 | #data = langkah 2 | #desain = editor | kosong = beranda.
+   ========================================================================== */
+const VIEWS={'':'home',buat:'create',data:'details',desain:'editor'};
+const NAMES={home:'',create:'buat',details:'data',editor:'desain'};
+function go(view){location.hash=NAMES[view]?'#'+NAMES[view]:'#';if(view==='home'&&!NAMES[view]){history.replaceState?.(null,'',' ');route()}}
+function route(){
+  const h=location.hash.replace('#','');
+  let view=VIEWS[h];
+  if(view===undefined){view='home'}
+  if(view==='details'&&!app.cat){location.replace('#buat');return}
+  $$('.view').forEach(v=>v.hidden=v.id!=='view-'+view);
+  $('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
+  if(view==='home'){
+    const el=h&&document.getElementById(h);
+    if(el) requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth'})); else if(!h) window.scrollTo(0,0);
+  }else window.scrollTo(0,0);
+  if(view==='details') renderForm();
+  if(view==='editor') enterEditor();
+  renderSteppers(view);
+}
+function renderSteppers(view){
+  const idx={create:1,details:2,editor:3}[view]||0;
+  $$('.stepper').forEach(el=>{
+    const labels=['Kategori','Isi data','Desain & unduh'];
+    el.innerHTML=labels.map((l,i)=>`${i?'<span class="bar"></span>':''}<span class="st ${i+1===idx?'on':i+1<idx?'done':''}"><i>${i+1<idx?'✓':i+1}</i>${l}</span>`).join('');
+  });
+}
+
+/* ==========================================================================
+   [JS-12] BERANDA: kartu kategori, menu mobile
+   ========================================================================== */
+function catCard(c){return `<button class="cat" data-cat="${c.k}"><img src="${ICON(c.k)}" alt=""><b>${c.name}</b><span>${c.desc}</span></button>`}
+function initHome(){
+  $('#homeCats').innerHTML=CATS.map(catCard).join('');
+  $('#createCats').innerHTML=CATS.map(catCard).join('');
+  $('#footCats').innerHTML=CATS.slice(0,5).map(c=>`<li><a href="#buat" data-cat="${c.k}">${c.name}</a></li>`).join('');
+  document.addEventListener('click',e=>{
+    const c=e.target.closest('[data-cat]'); if(c){e.preventDefault();pickCat(c.dataset.cat);return}
+    const g=e.target.closest('[data-go]'); if(g){e.preventDefault();go(g.dataset.go)}
+  });
+  $('#menuBtn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)});
+}
+function pickCat(k){
+  if(app.cat!==k){app.cat=k;app.form={platform:'instagram',enc:'WPA'}}
+  go('details');
+}
+
+/* ==========================================================================
+   [JS-13] BERANDA: CAROUSEL BANNER
+   DUR = lama tiap slide (ms).
+   ========================================================================== */
+function initCarousel(){
+  const car=$('#carousel'),track=$('#track'),slides=$$('.slide',track),dots=$('#dots'),prog=$('#progress');
+  let cur=0,timer=null,start=0;const DUR=5500;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dots.innerHTML=slides.map((_,i)=>`<button role="tab" aria-label="Slide ${i+1}" aria-current="${i===0}"></button>`).join('');
+  function show(i){cur=(i+slides.length)%slides.length;track.style.transform=`translateX(${-cur*100}%)`;car.dataset.cur=cur;
+    $$('button',dots).forEach((b,j)=>b.setAttribute('aria-current',j===cur));slides.forEach((s,j)=>s.setAttribute('aria-hidden',j!==cur));restart()}
+  function restart(){clearInterval(timer);start=performance.now();prog.style.width='0';if(reduce)return;
+    timer=setInterval(()=>{const p=(performance.now()-start)/DUR;prog.style.width=Math.min(p,1)*100+'%';if(p>=1)show(cur+1)},50)}
+  $$('button',dots).forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+  $('#prev').addEventListener('click',()=>show(cur-1));$('#next').addEventListener('click',()=>show(cur+1));
+  car.addEventListener('mouseenter',()=>{clearInterval(timer)});car.addEventListener('mouseleave',restart);
+  let sx=null;car.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  car.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));sx=null});
+  document.addEventListener('visibilitychange',()=>{document.hidden?clearInterval(timer):restart()});
+  show(0);
+}
+
+/* ==========================================================================
+   [JS-14] BERANDA: GALERI GAYA
+   picks = nomor template di PRESETS yang ditampilkan.
+   ========================================================================== */
+function initShowcase(){
+  const picks=[1,3,4,7,6];
+  $('#showcase').innerHTML=picks.map(i=>{const p=PRESETS[i];const st=applyPreset(DEFAULT,p.p);
+    let svg='';try{svg=renderSVG('https://qreily.studio/'+p.name.toLowerCase().replace(/\s/g,'-'),st).svg}catch(e){}
+    return `<button class="show" data-preset="${i}"><div class="qrbox">${svg}</div><b>${p.name}</b><span>${DOTS[st.dot.style].label} · ${SHAPES[st.shape.type].label}</span></button>`}).join('');
+  $('#showcase').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;
+    app.design=applyPreset(DEFAULT,PRESETS[+b.dataset.preset].p);app.design.logo=clone(DEFAULT.logo);toast('Gaya “'+PRESETS[+b.dataset.preset].name+'” dipakai. Pilih kategori dulu ya.');go('create')});
+}
+
+/* ==========================================================================
+   [JS-15] LANGKAH 2: FORMULIR ISI DATA
+   Membuat kolom sesuai kategori, validasi, dan pratinjau isi QR.
+   ========================================================================== */
+function renderForm(){
+  const c=catBy(app.cat); if(!c) return;
+  $('#formIcon').src=ICON(c.k);$('#formTitle').textContent=c.name;$('#formDesc').textContent=c.desc;
+  $('#f_title').value=app.title||'';
+  let h='';
+  if(c.social){h+=`<div class="field"><span class="glabel" style="margin:0">Platform</span><div class="pills" id="platPills">${Object.entries(SOCIAL).map(([k,s])=>`<button type="button" class="pill" data-plat="${k}" aria-pressed="${(app.form.platform||'instagram')===k}">${s.l}</button>`).join('')}</div></div>`}
+  c.fields.forEach(fd=>{
+    const v=app.form[fd.id]??'';const idd='f_'+fd.id;
+    if(fd.type==='check'){h+=`<label class="toggle"><input type="checkbox" id="${idd}" data-f="${fd.id}" ${v?'checked':''}>${fd.label}</label>`;return}
+    h+=`<div class="field"><label for="${idd}">${fd.label}${fd.req?' <span class="req">*</span>':''}</label>`;
+    if(fd.type==='textarea') h+=`<textarea class="input" id="${idd}" data-f="${fd.id}" placeholder="${esc(fd.ph||'')}">${esc(v)}</textarea>`;
+    else if(fd.type==='select') h+=`<select class="input" id="${idd}" data-f="${fd.id}">${fd.opts.map(([a,b])=>`<option value="${a}" ${v===a?'selected':''}>${b}</option>`).join('')}</select>`;
+    else h+=`<input class="input" id="${idd}" data-f="${fd.id}" type="${fd.type==='tel'?'tel':fd.type==='email'?'email':'text'}" ${fd.type==='tel'?'inputmode="tel"':''} placeholder="${esc(fd.ph||'')}" value="${esc(v)}">`;
+    h+=`${fd.help?`<span class="help">${fd.help}</span>`:''}<span class="err" data-err="${fd.id}"></span></div>`;
+  });
+  $('#formFields').innerHTML=h;
+  $('#formTips').innerHTML=c.tips.map(t=>`<li>${t}</li>`).join('');
+  updatePayload();
+}
+function readForm(){
+  app.title=$('#f_title').value.trim();
+  $$('[data-f]').forEach(el=>{app.form[el.dataset.f]=el.type==='checkbox'?el.checked:el.value});
+}
+function updatePayload(){
+  const c=catBy(app.cat); readForm();
+  const filled=c.fields.filter(x=>x.req).every(x=>(app.form[x.id]||'').toString().trim());
+  let p='';try{p=filled?c.build(app.form):''}catch(e){p=''}
+  $('#payloadBox').textContent=p||'Isi kolom wajib untuk melihat data yang akan disimpan di QR.';
+  const mini=$('#miniQR');
+  if(p&&window.qrcode){try{mini.innerHTML=renderSVG(p,app.design).svg}catch(e){mini.innerHTML='<p class="err">Data terlalu panjang untuk satu QR.</p>'}}
+  else mini.innerHTML='';
+}
+function initForm(){
+  const form=$('#dataForm');
+  form.addEventListener('input',()=>{clearTimeout(initForm._t);initForm._t=setTimeout(updatePayload,120)});
+  form.addEventListener('click',e=>{const b=e.target.closest('[data-plat]');if(!b)return;app.form.platform=b.dataset.plat;$$('[data-plat]').forEach(x=>x.setAttribute('aria-pressed',x===b));updatePayload()});
+  form.addEventListener('submit',e=>{
+    e.preventDefault(); readForm(); const c=catBy(app.cat); let errs={};
+    $$('.err',form).forEach(x=>x.textContent='');$$('.input',form).forEach(x=>x.classList.remove('bad'));
+    if(!app.title) errs.title='Beri judul supaya mudah dikenali.';
+    c.fields.forEach(fd=>{if(fd.req&&!(app.form[fd.id]||'').toString().trim()) errs[fd.id]='Kolom ini wajib diisi.'});
+    if(!Object.keys(errs).length&&c.validate) errs=c.validate(app.form)||{};
+    let payload='';
+    if(!Object.keys(errs).length){payload=c.build(app.form);try{makeMatrix(payload,'H')}catch(_){try{makeMatrix(payload,'L')}catch(__){errs[c.fields[0].id]='Data terlalu panjang untuk satu kode QR. Persingkat isinya.'}}}
+    if(Object.keys(errs).length){
+      Object.entries(errs).forEach(([k,m])=>{if(k==='title'){const t=$('#f_title');t.classList.add('bad');t.focus();toast(m);return}const el=$(`[data-err="${k}"]`);if(el)el.textContent=m;$('#f_'+k)?.classList.add('bad')});
+      const first=$('.input.bad');first&&first.focus();return;
+    }
+    app.payload=payload; app.sample=false; go('editor');
+  });
+}
+
+/* ==========================================================================
+   [JS-16] EDITOR: tab & panel pengaturan
+   TABS = daftar tab. renderPanel() membuat isi tiap tab.
+   ========================================================================== */
+const TABS=[
+  ['template','Template','<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
+  ['pola','Pola','<circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/>'],
+  ['mata','Mata','<rect x="3" y="3" width="18" height="18" rx="5"/><rect x="9" y="9" width="6" height="6" rx="2"/>'],
+  ['warna','Warna','<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/>'],
+  ['logo','Logo','<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>'],
+  ['bentuk','Bentuk','<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>'],
+  ['bingkai','Bingkai','<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 17h8"/>'],
+  ['lanjutan','Lanjutan','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'],
+];
+function enterEditor(){
+  if(!app.payload){app.payload=SAMPLE_PAYLOAD;app.sample=true;app.title=app.title||'Contoh QR'}
+  const c=catBy(app.cat)||CATS[0];
+  $('#sumIcon').src=ICON(c.k);$('#sumTitle').textContent=app.title||c.name;$('#sumData').textContent=app.payload.replace(/\n/g,' · ');
+  $('#sampleNote').hidden=!app.sample;
+  renderTabs(); renderPanel(); scheduleRender();
+}
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${app.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</button>`).join('');
+}
+const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const ks=p.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v};
+
+/* ==========================================================================
+   [JS-17] EDITOR: gambar mini untuk tombol pilihan
+   ========================================================================== */
+function miniDots(style){const D=DOTS[style].draw;const pat=['10110','11011','01101','11110','10011'];const on=(r,c)=>pat[r]?.[c]==='1';let d='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(on(r,c))d+=D(c,r,.9,(dx,dy)=>on(r+dy,c+dx));return `<svg viewBox="-.5 -.5 6 6"><path d="${d}" fill="currentColor"/></svg>`}
+function miniEye(fr,ba){return `<svg viewBox="-.5 -.5 8 8"><path fill-rule="evenodd" fill="currentColor" d="${EYEF[fr].d()}"/><path fill="var(--accent)" d="${EYEB[ba].d()}"/></svg>`}
+function miniShape(t){if(t==='square')return `<svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg>`;if(t==='rounded')return `<svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="2" fill="currentColor"/></svg>`;
+  const b=SHAPES[t].base();return `<svg viewBox="${SHAPES[t].vb||'-1.25 -1.25 2.5 2.5'}"><path d="${poly(b)}" fill="currentColor"/></svg>`}
+function miniFrame(s){const R=(x,y,w,h,r,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;const q=(x,y,w)=>R(x,y,w,w,.5,'currentColor','opacity=".35"');
+  const m={none:q(2,2,6),border:R(1,1,8,8,1.5,'none','stroke="currentColor" stroke-width=".8"')+q(2.5,2.5,5),bottom:R(1.5,.5,7,9,1.2,'var(--accent)')+R(2.2,1.2,5.6,5.6,.6,'#fff')+q(2.8,1.8,4.4),top:R(1.5,.5,7,9,1.2,'var(--accent)')+R(2.2,3.2,5.6,5.6,.6,'#fff')+q(2.8,3.8,4.4),
+    bubble:R(1.5,.5,7,6.5,1.2,'none','stroke="currentColor" stroke-width=".6"')+q(2.6,1.6,4.3)+R(2.5,7.8,5,1.8,.9,'var(--accent)'),badge:`<circle cx="5" cy="5" r="4.6" fill="var(--accent)"/><circle cx="5" cy="5" r="3.3" fill="#fff"/>`+q(3.1,3.1,3.8)};
+  return `<svg viewBox="0 0 10 10">${m[s]}</svg>`}
+
+function optGroup(path,cat,mini,cls=''){
+  const cur=get(app.design,path);
+  return `<div class="opts ${cls}" data-group="${path}">${Object.entries(cat).map(([k,v])=>`<button class="opt" data-val="${k}" aria-pressed="${cur===k}">${mini(k)}<span>${v.label}</span></button>`).join('')}</div>`;
+}
+function range(path,label,min,max,step,fmt=v=>v){const v=get(app.design,path);return `<div class="group"><label class="glabel" for="r_${path}">${label}<output>${fmt(v)}</output></label><input type="range" id="r_${path}" data-bind="${path}" min="${min}" max="${max}" step="${step}" value="${v}" data-fmt="${label}"></div>`}
+function colorIn(path,label){const v=get(app.design,path);return `<div class="color"><input type="color" id="c_${path}" data-bind="${path}" value="${v}" aria-label="${label}"><div><small>${label}</small><input type="text" data-hex="${path}" value="${v}" maxlength="7" aria-label="${label} (hex)"></div></div>`}
+function check(path,label){return `<label class="toggle"><input type="checkbox" id="k_${path}" data-bind="${path}" ${get(app.design,path)?'checked':''}>${label}</label>`}
+function seg(path,opts){const v=get(app.design,path);return `<div class="seg" data-seg="${path}">${opts.map(([k,l])=>`<button data-val="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`}
+const FMT={pct:v=>Math.round(v*100)+'%',deg:v=>v+'°',px:v=>v+'px',mod:v=>v+' modul',num:v=>v};
+
+const PALETTES=[['#0E1B2C','#FF5A36'],['#000000','#000000'],['#0B6E66','#12B5A6'],['#7C3AED','#EC4899'],['#1D4ED8','#06B6D4'],['#B91C1C','#F97316'],['#166534','#65A30D'],['#8A6417','#D4A72C'],['#1E1B4B','#4338CA'],['#BE185D','#F43F5E']];
+
+function renderPanel(){
+  const D=app.design, t=app.tab; let h='';
+  if(t==='template'){
+    h+=`<h3>Template siap pakai</h3><p class="sub">Satu klik untuk mengganti seluruh gaya. Setelah itu kamu tetap bisa mengatur detailnya.</p>
+    <div class="panel-actions"><button class="btn btn-soft" id="randBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Acak gaya</button><button class="btn btn-soft" id="resetBtn">Atur ulang</button></div>
+    <div class="opts wide" id="presetGrid">${PRESETS.map((p,i)=>{let s='';try{s=renderSVG(app.payload,keepLogo(applyPreset(DEFAULT,p.p))).svg}catch(e){}return `<button class="opt" data-preset="${i}">${s}<span>${p.name}</span></button>`}).join('')}</div>`;
+  }else if(t==='pola'){
+    h+=`<h3>Pola titik</h3><p class="sub">Bentuk setiap titik data di kode QR.</p><div class="group">${optGroup('dot.style',DOTS,miniDots)}</div>${range('dot.scale','Ukuran titik',.6,1,.02,FMT.pct)}`;
+  }else if(t==='mata'){
+    h+=`<h3>Mata QR</h3><p class="sub">Tiga kotak penanda di sudut. Kamera memakainya untuk menemukan QR.</p>
+    <div class="group"><span class="glabel">Bingkai mata</span>${optGroup('eye.frame',EYEF,k=>miniEye(k,D.eye.ball))}</div>
+    <div class="group"><span class="glabel">Bola mata</span>${optGroup('eye.ball',EYEB,k=>miniEye(D.eye.frame,k))}</div>
+    <div class="group">${check('color.eyeCustom','Warna mata berbeda')}<div class="color-row" ${D.color.eyeCustom?'':'hidden'}>${colorIn('color.eyeFrame','Bingkai mata')}${colorIn('color.eyeBall','Bola mata')}</div></div>`;
+  }else if(t==='warna'){
+    h+=`<h3>Warna</h3><p class="sub">Warna gelap di atas latar terang paling mudah dipindai.</p>
+    <div class="group"><span class="glabel">Kombinasi cepat</span><div class="swatches">${PALETTES.map((p,i)=>`<button class="sw" data-pal="${i}" aria-label="Palet ${i+1}"><span style="background:linear-gradient(135deg,${p[0]} 50%,${p[1]} 50%)"></span></button>`).join('')}</div></div>
+    <div class="group"><span class="glabel">Isian QR</span>${seg('color.mode',[['solid','Solid'],['linear','Gradasi linear'],['radial','Gradasi radial']])}</div>
+    <div class="group color-row">${colorIn('color.c1',D.color.mode==='solid'?'Warna QR':'Warna awal')}${D.color.mode!=='solid'?colorIn('color.c2','Warna akhir'):''}</div>
+    ${D.color.mode==='linear'?range('color.angle','Sudut gradasi',0,360,5,FMT.deg):''}
+    <div class="group"><span class="glabel">Latar belakang</span>${check('color.transparent','Latar transparan (PNG/SVG)')}<div class="color-row" ${D.color.transparent?'hidden':''}>${colorIn('color.bg','Latar')}</div></div>
+    <div class="group">${check('color.eyeCustom','Warna mata berbeda')}<div class="color-row" ${D.color.eyeCustom?'':'hidden'}>${colorIn('color.eyeFrame','Bingkai mata')}${colorIn('color.eyeBall','Bola mata')}</div></div>`;
+  }else if(t==='logo'){
+    const icons=CATS.map(c=>c.k);
+    h+=`<h3>Logo di tengah</h3><p class="sub">Unggah logomu (PNG, JPG, SVG) atau pilih ikon. Koreksi error otomatis dinaikkan ke H.</p>
+    <div class="group"><label class="drop" id="drop" for="logoFile"><b>Klik untuk unggah</b> atau seret gambar ke sini<br><small>Disarankan gambar persegi, latar transparan</small></label><input type="file" id="logoFile" accept="image/*" hidden></div>
+    <div class="group"><span class="glabel">Ikon siap pakai</span><div class="opts" id="logoIcons"><button class="opt" data-logo="" aria-pressed="${!D.logo.src}"><span class="none">∅</span><span>Tanpa</span></button>${D.logo.key==='upload'?`<button class="opt" data-logo="upload" aria-pressed="true"><img src="${esc(D.logo.src)}" alt=""><span>Unggahan</span></button>`:''}${icons.map(k=>`<button class="opt" data-logo="${k}" aria-pressed="${D.logo.key===k}"><img src="${ICON(k)}" alt=""><span>${catBy(k).name.split(' ')[0]}</span></button>`).join('')}</div></div>
+    ${range('logo.size','Ukuran logo',.12,.3,.01,FMT.pct)}
+    <div class="group"><span class="glabel">Latar logo</span>${seg('logo.back',[['none','Tanpa'],['square','Kotak'],['circle','Lingkaran']])}</div>
+    <div class="group color-row">${colorIn('logo.backColor','Warna latar logo')}</div>
+    ${check('logo.clear','Bersihkan titik di belakang logo')}`;
+  }else if(t==='bentuk'){
+    h+=`<h3>Bentuk QR</h3><p class="sub">QR asli tetap di tengah. Titik hiasan di sekelilingnya membentuk siluet.</p>
+    <div class="group">${optGroup('shape.type',SHAPES,miniShape)}</div>
+    ${D.shape.type==='square'||D.shape.type==='rounded'?range('shape.margin','Margin (zona sepi)',0,6,1,FMT.mod):range('shape.density','Kepadatan titik hiasan',.2,.9,.05,FMT.pct)}
+    <div class="group">${check('shape.outline','Garis tepi bentuk')}<div ${D.shape.outline?'':'hidden'}><div class="color-row" style="margin-bottom:12px">${colorIn('shape.outlineColor','Warna garis')}</div>${range('shape.outlineWidth','Tebal garis',.2,2,.1,v=>(+v).toFixed(1))}</div></div>`;
+  }else if(t==='bingkai'){
+    const hasText=['bottom','top','bubble','badge'].includes(D.frame.style), hasStroke=['border','bubble'].includes(D.frame.style);
+    h+=`<h3>Bingkai & border</h3><p class="sub">Tambahkan label ajakan seperti “Scan Me” agar orang tahu QR-nya untuk apa.</p>
+    <div class="group">${optGroup('frame.style',FRAMES,miniFrame)}</div>
+    ${D.frame.style==='none'?'<p class="muted" style="font-size:.9rem">Pilih gaya bingkai untuk membuka pengaturan border dan label.</p>':`
+    ${hasText?`<div class="group"><label class="glabel" for="frameText">Teks label</label><input class="input" id="frameText" data-bind="frame.text" maxlength="28" value="${esc(D.frame.text)}">
+      <div class="pills" style="margin-top:10px">${['SCAN ME','Scan untuk menu','Follow kami','Pindai untuk bayar','Wi-Fi gratis'].map(s=>`<button class="pill" data-text="${s}" aria-pressed="false">${s}</button>`).join('')}</div></div>
+    <div class="group"><label class="glabel" for="frameFont">Font</label><select class="select" id="frameFont" data-bind="frame.font">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${D.frame.font===k?'selected':''}>${v.label}</option>`).join('')}</select></div>
+    ${range('frame.textSize','Ukuran teks',36,110,2,FMT.px)}`:''}
+    <div class="group color-row">${colorIn('frame.color','Warna bingkai')}${hasText?colorIn('frame.textColor','Warna teks'):''}</div>
+    ${hasStroke?`<div class="group"><span class="glabel">Gaya garis border</span>${seg('frame.dash',[['solid','Solid'],['dashed','Putus'],['dotted','Titik'],['double','Ganda']])}</div>`:''}
+    ${D.frame.style!=='badge'?range('frame.width','Tebal border',0,60,2,FMT.px)+range('frame.radius','Sudut melengkung',0,160,4,FMT.px):range('frame.width','Tebal cincin',0,60,2,FMT.px)}
+    ${range('frame.padding','Jarak QR ke bingkai',0,15,1,v=>v+'%')}`}`;
+  }else if(t==='lanjutan'){
+    h+=`<h3>Pengaturan lanjutan</h3><p class="sub">Koreksi error menentukan berapa bagian QR boleh rusak atau tertutup dan tetap terbaca.</p>
+    <div class="group"><span class="glabel">Koreksi error</span>${seg('ecl',[['auto','Otomatis'],['L','L · 7%'],['M','M · 15%'],['Q','Q · 25%'],['H','H · 30%']])}</div>
+    <p class="muted" style="font-size:.9rem">Saat ini: <b id="eclNow"></b>. Tingkat lebih tinggi membuat pola lebih padat tapi lebih tahan logo dan goresan.</p>
+    <div class="group" style="margin-top:20px"><span class="glabel">Isi QR</span><div class="payload" id="advPayload"></div></div>`;
+  }
+  $('#panel').innerHTML=h;
+  if(t==='lanjutan'){$('#advPayload').textContent=app.payload;}
+  updateDynamic();
+}
+function keepLogo(st){st.logo=clone(app.design.logo);return st}
+
+function updateDynamic(){
+  const e=$('#eclNow'); if(e) e.textContent=effECL(app.design)+' ('+(lastN?lastN+'×'+lastN+' modul':'–')+')';
+}
+
+/* ==========================================================================
+   [JS-18] EDITOR: penanganan klik & input
+   ========================================================================== */
+function initEditor(){
+  $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;app.tab=b.dataset.tab;renderTabs();renderPanel()});
+  const panel=$('#panel');
+  panel.addEventListener('click',e=>{
+    const D=app.design;
+    const opt=e.target.closest('[data-group] .opt');
+    if(opt){const path=opt.parentElement.dataset.group;set(D,path,opt.dataset.val);
+      if(path==='shape.type'||path==='frame.style'||path.startsWith('eye.')) renderPanel(); else $$('.opt',opt.parentElement).forEach(x=>x.setAttribute('aria-pressed',x===opt));
+      scheduleRender();return}
+    const sg=e.target.closest('[data-seg] button');
+    if(sg){const path=sg.parentElement.dataset.seg;set(D,path,sg.dataset.val);if(path==='color.mode')renderPanel();else $$('button',sg.parentElement).forEach(x=>x.setAttribute('aria-pressed',x===sg));scheduleRender();return}
+    const pr=e.target.closest('[data-preset]');
+    if(pr){app.design=keepLogo(applyPreset(DEFAULT,PRESETS[+pr.dataset.preset].p));scheduleRender();toast('Template “'+PRESETS[+pr.dataset.preset].name+'” dipakai');return}
+    const pal=e.target.closest('[data-pal]');
+    if(pal){const p=PALETTES[+pal.dataset.pal];D.color.c1=p[0];D.color.c2=p[1];if(p[0]===p[1])D.color.mode='solid';renderPanel();scheduleRender();return}
+    const lg=e.target.closest('[data-logo]');
+    if(lg){const k=lg.dataset.logo;if(!k){D.logo.src=null;D.logo.key=null;renderPanel();scheduleRender()}else if(k!=='upload'){loadIcon(k).then(src=>{D.logo.src=src;D.logo.key=k;renderPanel();scheduleRender()})}return}
+    const tx=e.target.closest('[data-text]');
+    if(tx){D.frame.text=tx.dataset.text;$('#frameText').value=tx.dataset.text;scheduleRender();return}
+    if(e.target.closest('#randBtn')){randomize();return}
+    if(e.target.closest('#resetBtn')){app.design=clone(DEFAULT);renderPanel();scheduleRender();toast('Desain diatur ulang');return}
+  });
+  panel.addEventListener('input',e=>{
+    const el=e.target, D=app.design;
+    if(el.dataset.bind){
+      const path=el.dataset.bind;let v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;
+      set(D,path,v);
+      if(el.type==='range'){const out=el.closest('.group').querySelector('output');const lab=el.dataset.fmt;out.textContent=fmtFor(path)(v)}
+      if(el.type==='color'){const hx=$(`[data-hex="${path}"]`);if(hx)hx.value=v.toUpperCase()}
+      if(el.type==='checkbox'&&['color.eyeCustom','color.transparent','shape.outline'].includes(path)) renderPanel();
+      scheduleRender();
+    }else if(el.dataset.hex){
+      const path=el.dataset.hex;let v=el.value.trim();if(!v.startsWith('#'))v='#'+v;
+      if(/^#[0-9a-f]{6}$/i.test(v)){set(D,path,v);const c=$(`#c_${CSS.escape(path)}`);if(c)c.value=v;scheduleRender()}
+    }
+  });
+  panel.addEventListener('change',e=>{
+    if(e.target.id==='logoFile'&&e.target.files[0]) readLogo(e.target.files[0]);
+    if(e.target.tagName==='SELECT'&&e.target.dataset.bind){set(app.design,e.target.dataset.bind,e.target.value);scheduleRender()}
+  });
+  panel.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+  panel.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('over')});
+  panel.addEventListener('drop',e=>{const d=e.target.closest('#drop');if(!d)return;e.preventDefault();d.classList.remove('over');const fl=e.dataTransfer.files[0];if(fl)readLogo(fl)});
+
+  $('#fmtSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;app.fmt=b.dataset.v;$$('#fmtSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));updateDl()});
+  $('#sizeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;app.size=+b.dataset.v;$$('#sizeSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));updateDl()});
+  $('#dlBtn').addEventListener('click',download);
+}
+function fmtFor(path){return {'dot.scale':FMT.pct,'logo.size':FMT.pct,'color.angle':FMT.deg,'shape.margin':FMT.mod,'shape.density':FMT.pct,'shape.outlineWidth':v=>(+v).toFixed(1),'frame.textSize':FMT.px,'frame.width':FMT.px,'frame.radius':FMT.px,'frame.padding':v=>v+'%'}[path]||FMT.num}
+
+function readLogo(file){
+  if(!/^image\//.test(file.type)){toast('File harus berupa gambar.');return}
+  if(file.size>5*1024*1024){toast('Gambar maksimal 5 MB.');return}
+  const r=new FileReader();r.onload=()=>{app.design.logo.src=r.result;app.design.logo.key='upload';if(app.design.logo.back==='none')app.design.logo.back='square';renderPanel();scheduleRender();toast('Logo ditambahkan')};r.readAsDataURL(file);
+}
+const iconCache={};
+function loadIcon(k){
+  if(iconCache[k]) return Promise.resolve(iconCache[k]);
+  return fetch(ICON(k)).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>iconCache[k]='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(t)))).catch(()=>ICON(k));
+}
+function randomize(){
+  const pick=o=>{const ks=Object.keys(o);return ks[Math.floor(Math.random()*ks.length)]};
+  const D=app.design, p=PALETTES[Math.floor(Math.random()*PALETTES.length)];
+  D.dot.style=pick(DOTS);D.dot.scale=.85+Math.random()*.15;D.eye.frame=pick(EYEF);D.eye.ball=pick(EYEB);
+  D.color.mode=['solid','linear','radial'][Math.floor(Math.random()*3)];D.color.c1=p[0];D.color.c2=p[1];D.color.angle=Math.floor(Math.random()*8)*45;
+  D.color.eyeCustom=Math.random()<.4;D.color.eyeFrame=p[1];D.color.eyeBall=p[0];
+  D.shape.type=pick(SHAPES);D.frame.style=pick(FRAMES);D.frame.color=p[0];
+  renderPanel();scheduleRender();toast('Gaya diacak. Klik lagi untuk variasi lain.');
+}
+
+/* ==========================================================================
+   [JS-19] EDITOR: proses menggambar ulang QR
+   scheduleRender() dipanggil tiap ada perubahan desain.
+   ========================================================================== */
+let raf=0,lastN=0,lastSVG=null;
+function scheduleRender(){cancelAnimationFrame(raf);raf=requestAnimationFrame(doRender)}
+function doRender(){
+  const stage=$('#stage');
+  try{
+    const r=renderSVG(app.payload,app.design);lastSVG=r;lastN=r.n;stage.innerHTML=r.svg;
+  }catch(e){lastSVG=null;stage.innerHTML='<div class="err-box">Data terlalu panjang untuk tingkat koreksi error ini. Turunkan koreksi error di tab Lanjutan atau persingkat isi QR.</div>'}
+  const sc=scanScore(app.design);
+  $('#scanBar').style.width=sc.s+'%';$('#scanBar').style.background=sc.color;$('#scanLabel').textContent=sc.label;$('#scanLabel').style.color=sc.color;
+  $('#scanTips').innerHTML=sc.tips.slice(0,3).map(t=>`<li>${esc(t)}</li>`).join('');
+  updateDl();updateDynamic();
+  if(peekOn)peekFill(); // salin QR terbaru ke popup Tinjau [JS-21]
+}
+function fileBase(){return (app.title||'qr').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'qr'}
+/* ukuran piksel unduhan; bentuk tinggi (mis. Tunas Kelapa) memakai sisi terpanjang = resolusi terpilih */
+function outDims(){
+  const w0=lastSVG?lastSVG.W:1,h0=lastSVG?lastSVG.H:1,S=app.size;
+  return h0/w0>1.5?{W:Math.round(S*w0/h0),H:S}:{W:S,H:Math.round(S*h0/w0)};
+}
+function updateDl(){
+  const svg=app.fmt==='svg';$$('#sizeSeg button').forEach(b=>b.disabled=svg);
+  const {W,H}=outDims();
+  $('#dlDims').textContent=svg?'Vektor · tajam di semua ukuran':`${W} × ${H} px`;
+  $('#dlName').textContent=`${fileBase()}.${app.fmt}`;
+}
+
+/* ==========================================================================
+   [JS-20] UNDUH QR
+   PNG/JPG lewat canvas, SVG langsung. Setelah berhasil -> popup terima kasih [JS-22].
+   ========================================================================== */
+let dlApi=null, inViewer=!!(window.claude&&window.claude.use);
+if(inViewer){window.claude.use('downloads').then(d=>{dlApi=d}).catch(()=>{})}
+function rasterize(svg,W,H,type,whiteBg){
+  return new Promise((res,rej)=>{
+    const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+    img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+      if(whiteBg){x.fillStyle='#FFFFFF';x.fillRect(0,0,W,H)}x.imageSmoothingEnabled=true;x.drawImage(img,0,0,W,H);URL.revokeObjectURL(url);
+      c.toBlob(b=>b?res(b):rej(new Error('blob')),type,.95)};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};img.src=url;
+  });
+}
+async function saveFile(blob,name){
+  if(inViewer){
+    if(!dlApi){try{dlApi=await window.claude.use('downloads')}catch(e){}}
+    if(dlApi){
+      try{await dlApi.save({filename:name,data:blob});toast('Tersimpan: '+name);return true}
+      catch(e){const c=e&&e.code;toast(c==='declined'?'Unduhan dibatalkan.':c==='rate_limited'?'Tunggu sebentar lalu coba lagi.':'Unduhan tidak tersedia di tampilan ini.')}
+      return false;
+    }
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Mengunduh '+name);return true;
+}
+async function download(){
+  if(!lastSVG){toast('QR belum bisa dibuat. Cek isi datanya.');return}
+  const btn=$('#dlBtn');btn.disabled=true;
+  try{
+    const name=`${fileBase()}.${app.fmt}`;
+    let svg=lastSVG.svg;
+    if(app.fmt==='svg'){if(await saveFile(new Blob([svg],{type:'image/svg+xml'}),name))showThanks()}
+    else{
+      const {W,H}=outDims();
+      svg=svg.replace(/width="\d+" height="\d+"/,`width="${W}" height="${H}"`);
+      const blob=await rasterize(svg,W,H,app.fmt==='jpg'?'image/jpeg':'image/png',app.fmt==='jpg');
+      if(await saveFile(blob,name))showThanks();
+    }
+  }catch(e){toast('Gagal membuat gambar. Coba ukuran lebih kecil.')}
+  finally{btn.disabled=false}
+}
+
+/* ==========================================================================
+   [JS-21] POPUP TINJAU (QR mini melayang)  -- FITUR BARU
+   Cara kerja:
+   - IntersectionObserver memantau #stage (QR utama di panel pratinjau).
+   - QR utama tidak terlihat (user menggulir ke bawah)  -> popup meluncur masuk.
+   - QR utama terlihat lagi (user menggulir ke atas)    -> popup ngumpet keluar layar.
+   - Popup hanya aktif di halaman editor, dan bisa diketuk untuk kembali ke QR utama.
+   - Isi popup disalin dari hasil render terakhir lewat peekFill() (dipanggil doRender()).
+   ========================================================================== */
+let peekOn=false,peekVisible=true,peekT=0;
+function peekFill(){
+  const box=$('#peekQR');
+  // id gradasi dibuat unik supaya tidak bentrok dengan SVG di pratinjau utama
+  box.innerHTML=lastSVG?lastSVG.svg.replace(/\b(q\d+)(g|arc)\b/g,'$1p$2'):'';
+  // bentuk tinggi (mis. Tunas Kelapa): kotak popup ikut memanjang (maks. 1 : 1,5) agar QR tidak terlalu kecil
+  box.style.aspectRatio=lastSVG?'1 / '+Math.min(1.5,Math.max(1,lastSVG.H/lastSVG.W)).toFixed(2):'';
+}
+function setPeek(on,instant){
+  const el=$('#peek');
+  clearTimeout(peekT);
+  if(!on&&instant){peekOn=false;el.hidden=true;el.classList.remove('in','out');return}
+  if(on===peekOn)return;
+  peekOn=on;
+  if(on){
+    peekFill();el.hidden=false;el.classList.remove('out');
+    void el.offsetWidth; // mulai ulang animasi
+    el.classList.add('in');
+  }else{
+    el.classList.remove('in');el.classList.add('out');
+    peekT=setTimeout(()=>{if(!peekOn){el.hidden=true;el.classList.remove('out')}},520);
+  }
+}
+function peekSync(){
+  const inEditor=!$('#view-editor').hidden;
+  if(!inEditor) setPeek(false,true); else setPeek(!peekVisible);
+}
+function initPeek(){
+  const stage=$('#stage');
+  if('IntersectionObserver' in window){
+    // rootMargin -80px = abaikan area di bawah header yang menempel di atas
+    new IntersectionObserver(es=>{
+      const e=es[es.length-1];
+      peekVisible=e.isIntersecting&&e.intersectionRatio>=.25;
+      peekSync();
+    },{threshold:[0,.25],rootMargin:'-80px 0px 0px 0px'}).observe(stage);
+  }
+  $('#peek').addEventListener('click',()=>stage.scrollIntoView({behavior:'smooth',block:'center'}));
+  // ganti halaman: sembunyikan langsung tanpa animasi
+  window.addEventListener('hashchange',()=>{peekVisible=true;setPeek(false,true)});
+}
+
+/* ==========================================================================
+   [JS-22] POPUP TERIMA KASIH (setelah klik "Unduh QR")  -- FITUR BARU
+   - showThanks() dipanggil di download() setelah file berhasil diunduh.
+   - Tombol "Kembali ke beranda" memakai data-go="home" (ditangani router).
+   - Tutup popup: tombol X, klik area gelap, atau tombol Esc -> user tetap
+     di halaman editor untuk mengedit/mengunduh lagi.
+   ========================================================================== */
+let thanksT=0;
+function showThanks(){
+  clearTimeout(thanksT);
+  thanksT=setTimeout(()=>{ // jeda singkat supaya unduhan sempat dimulai
+    $('#thanks').hidden=false;
+    document.body.style.overflow='hidden';
+    $('#thanksHome').focus();
+  },450);
+}
+function hideThanks(){
+  clearTimeout(thanksT);
+  const el=$('#thanks');
+  if(el.hidden)return;
+  el.hidden=true;document.body.style.overflow='';
+}
+function initThanks(){
+  const el=$('#thanks');
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('#thanksX'))hideThanks()});
+  $('#thanksHome').addEventListener('click',hideThanks);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideThanks()});
+  window.addEventListener('hashchange',hideThanks);
+}
+
+/* ==========================================================================
+   [JS-23] BOOT (menjalankan semuanya saat halaman dibuka)
+   ========================================================================== */
+initHome();initCarousel();initForm();initEditor();initPeek();initThanks();
+ensureLib().then(ok=>{
+  if(!ok){$('#stage').innerHTML='<div class="err-box">Pustaka QR gagal dimuat. Periksa koneksi internet lalu muat ulang.</div>';}
+  else initShowcase();
+  window.addEventListener('hashchange',route);route();
+});
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
