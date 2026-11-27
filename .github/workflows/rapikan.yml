@@ -1,0 +1,34 @@
+name: Rapikan Folder
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pindahkan file ke folder yang benar
+        run: |
+          mv_to() {
+            dir="$1"; shift
+            mkdir -p "$dir"
+            for f in "$@"; do
+              if [ -f "$f" ]; then git mv -f "$f" "$dir/$f"; fi
+            done
+            return 0
+          }
+          mv_to assets/banner banner-1.svg banner-2.svg banner-3.svg
+          mv_to assets/icons app-icon.svg email.svg feat-color.svg feat-eye.svg feat-fast.svg feat-frame.svg feat-hd.svg feat-logo.svg feat-pattern.svg feat-shape.svg gdrive.svg gform.svg location.svg phone.svg sms.svg sosmed.svg text.svg url.svg vcard.svg whatsapp.svg wifi.svg
+          mv_to assets/logo qreily-logo-light.svg qreily-logo.svg qreily-mark.svg
+          mv_to assets/pwa apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png
+          mv_to resources icon.png
+          git rm -f --ignore-unmatch android.yml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -m "Rapikan struktur folder" || echo "Tidak ada perubahan"
+          git push
